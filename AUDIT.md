@@ -1,13 +1,20 @@
 # AUDIT — what Google and Motorola actually left on the Moto G06
 
+> **Looking for the shareable findings document? See [`EXPOSED.md`](EXPOSED.md)** — it pulls every finding below
+> (plus the final verified state) into one readable exposé. This file keeps the raw evidence, timeline and incident log.
+
 **Date:** 2026-12-23
 **Device:** Motorola Moto G06 (2025), codename `lagos`, Android 15, build `VVOB35.78-66`, MTK Helio G81 Ultra, 4 GB RAM, no root.
 **Method:** `adb shell dumpsys package` (4.6 MB, 333 package blocks), `dumpsys activity processes/services`, `cmd appops get`, `settings list global/secure/system`, `dumpsys device_policy`, plus unzipping the stock APKs and scanning their dex files for tracker SDKs and endpoints.
 **Scope:** active Owner (user 0) and the dormant secondary profile (user 10, "Personal"), on stock firmware before/after the wave 1–3 debloat. No live traffic capture was possible (Airplane mode on, Wi-Fi off, phone dozing when the audit ran).
 
+> **Update 19:35 — final state: user 0 = 187 packages, user 10 = 203.** After wave 4 + GMS hardening, Brave was
+> enabled for user 0 and set as the default browser role, Fossify Gallery 1.14.3 was installed on both profiles, and
+> the screen auto-lock was disabled (`screen_off_timeout=2147483647`). Everything in this audit is applied and verified.
+>
 > **Update 19:22 — phone recovered, everything below is applied and verified.** The phone came back unlocked, booted
 > clean, and wave 4 + the full GMS permission revoke were applied on both profiles (see [Incident](#incident--resolution)
-> and [Section E](#e-wave-4--applied-google-cuts)). Final counts: **user 0 = 185 packages, user 10 = 202**; GMS/GSF
+> and [Section E](#e-wave-4--applied-google-cuts)). Final counts after wave 4: **user 0 = 185 packages, user 10 = 202** (187 / 203 after adding Brave + Fossify Gallery); GMS/GSF
 > share UID 10144 and now retain only 7 core runtime permissions per profile; no crashes in `logcat -b crash` since recovery.
 
 ---

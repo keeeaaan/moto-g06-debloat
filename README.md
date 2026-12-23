@@ -3,7 +3,13 @@
 Tested, reversible ADB debloat + privacy audit for the **Motorola Moto G06 (2025, codename `lagos`, Android 15)**.
 No root. No custom ROM. No wiping. Just `pm uninstall --user 0` with a per-package log and a one-command undo.
 
-> **2026-12-23 update — verified after the phone came back (19:22)**
+> **📖 Start with [`EXPOSED.md`](EXPOSED.md)** — the full, shareable write-up of what Google and Motorola actually
+> had on this phone (Play Services' 283 privileged permissions, the SMS/call-log/camera/mic/location grants it was
+> born with, the tracker SDKs inside the remaining Google/Moto APKs, Branch in Moto Launcher, the un-disableable
+> Firebase Moto package, and all the ad-tech that was silently pre-uninstalled). Raw evidence and the incident log
+> are in [`AUDIT.md`](AUDIT.md).
+
+> **2026-12-23 update — verified after the phone came back (19:22) and after the final pass (19:35)**
 > - New: [`AUDIT.md`](AUDIT.md) — what Google and Motorola actually left on the phone (Play Services' 283 privileged
 >   permissions, its SMS/call-log/camera/mic/location grants, tracker SDKs bundled in the remaining Google/Moto APKs,
 >   Branch SDK in Moto Launcher, protected Firebase-enabled Moto `paks.notification`, the persistent `ontim.sidebar`
@@ -29,9 +35,12 @@ No root. No custom ROM. No wiping. Just `pm uninstall --user 0` with a per-packa
 | [`lists/google-audit.tsv`](lists/google-audit.tsv) | 5 | Wave 4: Find My Device, Google Home, Google One, Wallet, Carrier Services (applied for user 0; carrier also for user 10) |
 | [`lists/optional.tsv`](lists/optional.tsv) | 10 | Other candidates with trade-offs — read each reason first |
 
-**Verified final counts (19:22):** user 0 went from **269 → 185** packages (79 removed in waves 1–2, 3 in wave 3,
-5 in wave 4, + HeliBoard added); user 10 went **292 → 202** (heavy 68 + deep 11 + sneaky 12 + Carrier Services 1 =
-92 removed, + HeliBoard; the 4 other wave-4 apps were not installed there). `pm list packages -d --user 0`
+**Verified final counts (19:35):** user 0 went from **269 → 187** packages (79 removed in waves 1–2, 3 in wave 3,
+5 in wave 4, + HeliBoard, + Brave re-enabled for user 0, + Fossify Gallery); user 10 went **292 → 203** (heavy 68 +
+deep 11 + sneaky 12 + Carrier Services 1 = 92 removed, + HeliBoard, + Fossify Gallery; the 4 other wave-4 apps were
+not installed there). Brave (`com.brave.browser`) is now the default browser on user 0 (`android.app.role.BROWSER`
+role holder) and **Fossify Gallery 1.14.3** (F-Droid, sha256 `2d330eda61579d2ae499bc2accab6e4d6bb77de96d2877ff90e481fac96e1b76`)
+is installed as the gallery. Screen auto-lock is disabled (`screen_off_timeout=2147483647`). `pm list packages -d --user 0`
 shows only protected `com.motorola.paks` and `com.android.devicelockcontroller` (installed + OEM-disabled, which is
 the safe state). `com.ontim.sidebar` is gone after the reboot. No crashes in `logcat -b crash` since recovery.
 
@@ -263,6 +272,8 @@ After a reboot / debloat, fix these by hand:
 3. **Weather** — InMobi Weather and the Moto widget are removed, so lockscreen weather shows `--`.
 4. **Keyboard** — confirm HeliBoard appears; if not, restore Gboard (see [Keyboard swap](#keyboard-swap--gboard--heliboard)).
 5. **Play Store** — install/use Aurora Store + F-Droid (already present on the reference unit).
+6. **Gallery / Browser** — the reference unit has **Fossify Gallery 1.14.3** installed and **Brave** as the default
+   browser on user 0; on another phone pick any gallery and browser you trust.
 
 Then check: call someone, send an SMS, take a photo, open the keyboard, open Aurora/F-Droid, WhatsApp/Snapchat push.
 
@@ -347,7 +358,8 @@ tweaks.sh                  optional 0.5x animation scales
 privacy.sh                 optional background scanning / Wi-Fi wakeup / APK upload settings
 gms_privacy.sh             revoke/re-grant GMS + GSF dangerous runtime permissions (reversible)
 lib/common.sh              shared adb/device helpers
-AUDIT.md                   Google + Motorola privacy audit, evidence, incident and applied cuts (2026-12-23)
+EXPOSED.md                 the public write-up: every sneaky Google/Motorola finding, with evidence
+AUDIT.md                   raw Google + Motorola audit, evidence, incident and applied cuts (2026-12-23)
 lists/heavy.tsv            wave 1: 67 packages (devicelockcontroller removed — boot-critical)
 lists/deep.tsv             wave 2: 11 idle extras
 lists/aggressive.tsv       wave 3: Play Store, Moto OTA, Gboard (user 0)
