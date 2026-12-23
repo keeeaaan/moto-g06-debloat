@@ -1,0 +1,3 @@
+com.ape.faceunlock	moto	Moto Face Unlock service — was running ~124 MB RSS permanently; fingerprint unlock unaffected. Removed for speed (restore: ./restore.sh -p com.ape.faceunlock).
+com.motorola.coresettingsext	moto	CoreSettingsExt — Moto settings backend, running ~117 MB RSS; removed for speed. If any Moto-specific Settings page misbehaves restore with ./restore.sh -p com.motorola.coresettingsext.
+com.motorola.motosecurecore	moto	Moto Secure Core backend — running ~113 MB RSS; removed for speed (Moto Secure extras gone; restore: ./restore.sh -p com.motorola.motosecurecore).

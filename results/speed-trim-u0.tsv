@@ -1,0 +1,11 @@
+# moto-g06-debloat log
+# date: 2026-12-23 21:25:46
+# device: moto g06 (lagos)
+# build: VVOB35.78-66
+# user: 0
+# list: lists/speed-trim.tsv
+# status	package	group	note
+REMOVED	com.google.android.apps.wallpaper	google	Google Wallpapers — was running ~186 MB plus two WebView sandbox processes (~400 MB total) on the home screen; wallpapers are set via Fossify Gallery now (SetWallpaperActivity). Frees RAM; Wallpaper & style picker goes away.
+REMOVED	com.google.android.tts	google	Google TTS (SpeechServicesByGoogle) — unused since eSpeak NG became the default TTS engine; had INTERNET + CHANGE_NETWORK_STATE. Organic Maps voice uses eSpeak NG.
+REMOVED	com.google.android.configupdater	google	Google ConfigUpdater — background config updater with INTERNET + RECEIVE_BOOT_COMPLETED; inert without GMS.
+REMOVED	com.motorola.launcher3	moto	Moto Launcher — non-default since Fossify Home/Lawnchair; was sitting in memory as a cached process (~219 MB RSS). Lawnchair 16 is HOME, Fossify Home is backup launcher.

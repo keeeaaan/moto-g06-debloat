@@ -37,6 +37,16 @@ full LineageOS-GSI / microG switch once a Linux machine is available.
 > - **Lesson recorded in AGENTS.md:** wait ~20–25 s + `sync` after `pm uninstall` before rebooting — package-restrictions
 >   writes are lazy and fast reboots reverted 12/12 sneaky + 16 heavy + 6 deep packages until re-applied with the wait.
 
+### Speed & RAM (21:29, reboot-verified)
+- **Moto RAM boost = 8 GB** (`com.ape.performances/.ui.activity.ZRamSettingsActivity` → 8 GB → Restart): screen reads
+  **"12 GB — Device memory 4 GB / RAM boost 8 GB"**, persisted (`persist.sys.zram_wb_size.user=8G`). Physical RAM is
+  4 GB; `/proc/meminfo` reports `SwapTotal` 3.43 GB (zram; the 8 GB boost is zram writeback to storage). True hardcoded
+  zram/swapfile resizing needs root (Linux day). **Keep `com.ape.performances` installed.**
+- Removed for speed: Google Wallpapers (was +2 WebView sandboxes), Google TTS (eSpeak NG default), ConfigUpdater, Moto
+  Launcher (Lawnchair HOME), Face Unlock (~124 MB), CoreSettingsExt (~117 MB), Moto Secure Core (~113 MB) — logs
+  `results/speed-trim*-u0.tsv`. Animation scales 0.5× (`tweaks.sh --apply`). `MemAvailable` ≈2.1–2.4 GB after boot
+  (≈1.66 GB before); user 0 = **189 packages**; Settings opens; crash buffer = only silent SetupWizard entries.
+
 ## Read these first
 
 | File | What it is |

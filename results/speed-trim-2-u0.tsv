@@ -1,0 +1,10 @@
+# moto-g06-debloat log
+# date: 2026-12-23 21:27:14
+# device: moto g06 (lagos)
+# build: VVOB35.78-66
+# user: 0
+# list: lists/speed-trim-2.tsv
+# status	package	group	note
+REMOVED	com.ape.faceunlock	moto	Moto Face Unlock service — was running ~124 MB RSS permanently; fingerprint unlock unaffected. Removed for speed (restore: ./restore.sh -p com.ape.faceunlock).
+REMOVED	com.motorola.coresettingsext	moto	CoreSettingsExt — Moto settings backend, running ~117 MB RSS; removed for speed. If any Moto-specific Settings page misbehaves restore with ./restore.sh -p com.motorola.coresettingsext.
+REMOVED	com.motorola.motosecurecore	moto	Moto Secure Core backend — running ~113 MB RSS; removed for speed (Moto Secure extras gone; restore: ./restore.sh -p com.motorola.motosecurecore).

@@ -44,8 +44,21 @@ Read this **before touching the phone or any list**. These rules exist because t
   - **Still installed on purpose (not yet re-removed):** `com.motorola.launcher3` (non-default HOME now; only a
     backup launcher) and the unverified Moto/Google purge rows from `lists/moto-google-purge.tsv`. Do not batch them;
     test one at a time with reboot checks if wanted before Linux day.
+  - Speed/RAM pass (2026-12-23 21:25–21:29, reboot-verified): Moto **RAM boost set to 8 GB** via
+    `com.ape.performances/.ui.activity.ZRamSettingsActivity` (radio "8 GB" → Restart; screen now shows "12 GB: Device
+    memory 4 GB / RAM boost 8 GB"; `persist.sys.zram_wb_size.user=8G`; **`com.ape.performances` MUST STAY INSTALLED**
+    or the RAM-boost UI stops working). Physical RAM is 4 GB; `/proc/meminfo` still reports `SwapTotal` 3.43 GB (zram
+    4 GB; the extra 8 GB is zram writeback to storage) — **true hardcoded zram/swapfile changes need root, i.e. Linux
+    day**. Removed for speed (logs `results/speed-trim-u0.tsv`, `speed-trim-2-u0.tsv`): Google Wallpapers (was running
+    + 2 WebView sandboxes), Google TTS (eSpeak NG default), Google ConfigUpdater, Moto Launcher (non-default; Lawnchair
+    HOME, Fossify Home backup), Moto Face Unlock service (~124 MB), CoreSettingsExt (~117 MB), Moto Secure Core
+    (~113 MB). `tweaks.sh --apply` → all animation scales 0.5x. Settings verified opening; `MemAvailable` ≈2.1–2.4 GB
+    after boot vs ≈1.66 GB before; crash buffer still only silent SetupWizard entries (sometimes 2 per boot).
 - **Still pending:** Linux day → unlock (`kaeru`/`tanuki`, Linux-only, wipes again) → LineageOS/TrebleDroid GSI → microG
-  (`LINEAGE.md`, `MICROG.md`).
+  (`LINEAGE.md`, `MICROG.md`). If speed is revisited: remaining dormant Moto/ODM packages `com.ape.setupwizard`,
+    `com.ontim.coresettingsext`, `com.ontim.gesture`, `com.ontim.dolby.dolbyui.ui`, `com.ape.soundrecorder`,
+    `com.motorola.launcherconfig`, `com.motorola.securevault` (never touch `com.dolby.daxservice`, overlays, or
+    `com.ape.performances`).
 
 ## 🚫 HARD BLOCK — never uninstall / disable / suspend these (the script refuses them too)
 
@@ -109,7 +122,8 @@ Also: **never** `pm disable-user` / `pm suspend` `com.google.android.sdksandbox`
 - `privacy.sh` — sets global keys (`wifi_wakeup_enabled`, `wifi_scan_always_enabled`, `ble_scan_always_enabled`,
   `auto_wifi`, `upload_apk_enable`); `network_recommendations_enabled` is GMS-reset.
 - Lists: `heavy.tsv` (67), `deep.tsv` (11), `aggressive.tsv` (3), `sneaky.tsv` (12), `google-audit.tsv` (5),
-  `google-out.tsv` (7), `preload-bloat.tsv` (5, user-app preloads — now includes `com.facebook.katana` which Play Store auto-installed at reset), `moto-google-purge.tsv` (**HISTORICAL,
+  `google-out.tsv` (7), `preload-bloat.tsv` (5, user-app preloads — now includes `com.facebook.katana` which Play Store auto-installed at reset),
+  `speed-trim.tsv` (4) + `speed-trim-2.tsv` (3, applied 21:25–21:28), `moto-google-purge.tsv` (**HISTORICAL,
   do not batch-run** — the non-`sdksandbox` Moto/Google rows were only verified in a live session, never
   reboot-verified), `optional.tsv` (candidates with trade-offs).
 
