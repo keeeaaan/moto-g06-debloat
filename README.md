@@ -3,20 +3,22 @@
 Tested, reversible ADB debloat + privacy audit for the **Motorola Moto G06 (2025, codename `lagos`, Android 15)**.
 No root. No custom ROM. No wiping. Just `pm uninstall --user 0` with a per-package log and a one-command undo.
 
-> **2026-12-23 update — read this first**
+> **2026-12-23 update — verified after the phone came back (19:22)**
 > - New: [`AUDIT.md`](AUDIT.md) — what Google and Motorola actually left on the phone (Play Services' 283 privileged
 >   permissions, its SMS/call-log/camera/mic/location grants, tracker SDKs bundled in the remaining Google/Moto APKs,
 >   Branch SDK in Moto Launcher, protected Firebase-enabled Moto `paks.notification`, the persistent `ontim.sidebar`
 >   zombie, and more).
-> - New waves: Play Store, Moto OTA and Gboard removed on user 0 (`lists/aggressive.tsv`); the dormant second profile
+> - Waves: Play Store, Moto OTA and Gboard removed on user 0 (`lists/aggressive.tsv`); the dormant second profile
 >   (user 10) debloated with heavy + deep + telemetry lists; Gboard replaced by **HeliBoard 4.2** (F-Droid, no INTERNET
->   permission).
-> - **Two boot landmines were found the hard way** (see [Safety](#-never-uninstall-these) and
->   [Incident](#incident--current-status)): `com.android.devicelockcontroller` is required by `system_server` at boot,
+>   permission); wave 4 removed Find My Device, Google Home, Google One, Wallet (no NFC) and Google Carrier Services
+>   ([`lists/google-audit.tsv`](lists/google-audit.tsv)); GMS/GSF had 25 dangerous runtime permissions revoked per
+>   profile with [`gms_privacy.sh`](gms_privacy.sh) (SMS, call log, contacts, camera, mic, media, nearby Wi-Fi/BLE,
+>   body sensors, UWB, notifications, calendar — only location, `READ_PHONE_STATE`, `GET_ACCOUNTS`,
+>   `ACTIVITY_RECOGNITION`, `BLUETOOTH_CONNECT` remain granted).
+> - **Two boot landmines were found the hard way** (see [Safety](#️-never-uninstall-these) and
+>   [Incident](#incident--resolution)): `com.android.devicelockcontroller` is required by `system_server` at boot,
 >   and uninstalling the RRO overlay `com.google.android.overlay.gmsconfig.asi` breaks zygote app launches. Both were
->   restored; the lists have been fixed.
-> - **The phone dropped off USB during the recovery reboot and is currently unreachable**, so the final state and the
->   pending Google cuts are unverified. Details and next steps are in [Incident](#incident--current-status).
+>   restored; the lists have been fixed. The phone was recovered, booted clean and re-verified.
 
 | List | Rows | What it is |
 |---|---:|---|
@@ -24,13 +26,14 @@ No root. No custom ROM. No wiping. Just `pm uninstall --user 0` with a per-packa
 | [`lists/deep.tsv`](lists/deep.tsv) | 11 | Wave 2: idle Google/AOSP extras and an already-disabled Moto helper |
 | [`lists/aggressive.tsv`](lists/aggressive.tsv) | 3 | Wave 3 (user 0): Play Store, Motorola OTA, Gboard (after HeliBoard is selected) |
 | [`lists/sneaky.tsv`](lists/sneaky.tsv) | 12 | Telemetry/ad-tech stack that was already uninstalled on user 0; now also removed from user 10 |
-| [`lists/audit-removals-pending.tsv`](lists/audit-removals-pending.tsv) | 5 | Find My Device, Google Home, Google One, Wallet (no NFC), Carrier Services — **NOT applied yet** |
+| [`lists/google-audit.tsv`](lists/google-audit.tsv) | 5 | Wave 4: Find My Device, Google Home, Google One, Wallet, Carrier Services (applied for user 0; carrier also for user 10) |
 | [`lists/optional.tsv`](lists/optional.tsv) | 10 | Other candidates with trade-offs — read each reason first |
 
-**Verified counts before the incident (19:00):** user 0 went from **269 → 188** packages (79 removed in waves 1–2,
-3 more in wave 3, + HeliBoard added); user 10 went **292 → 201** (92 removed, + HeliBoard). After restoring the two
-boot-critical packages, user 0 is expected to be at **190** on next boot. Only `com.motorola.paks` is in
-`pm list packages -d --user 0`.
+**Verified final counts (19:22):** user 0 went from **269 → 185** packages (79 removed in waves 1–2, 3 in wave 3,
+5 in wave 4, + HeliBoard added); user 10 went **292 → 202** (heavy 68 + deep 11 + sneaky 12 + Carrier Services 1 =
+92 removed, + HeliBoard; the 4 other wave-4 apps were not installed there). `pm list packages -d --user 0`
+shows only protected `com.motorola.paks` and `com.android.devicelockcontroller` (installed + OEM-disabled, which is
+the safe state). `com.ontim.sidebar` is gone after the reboot. No crashes in `logcat -b crash` since recovery.
 
 ## ⚠️ Never uninstall these
 
@@ -116,12 +119,34 @@ notification, **Google call-log backup**, and `android.autoinstalls.config.motor
 Full lists: [`lists/heavy.tsv`](lists/heavy.tsv), [`lists/deep.tsv`](lists/deep.tsv),
 [`lists/aggressive.tsv`](lists/aggressive.tsv), [`lists/sneaky.tsv`](lists/sneaky.tsv).
 
-### Pending after the audit — `lists/audit-removals-pending.tsv` (NOT applied yet)
+### Wave 4 — `lists/google-audit.tsv` (5 Google packages, applied 2026-12-23)
 
 Find My Device, Google Home, Google One, Google Wallet (useless on this non-NFC SKU), Google Carrier Services.
-Each carries Clearcut / Firebase Analytics / Measurement / Phenotype / location SDK references and extra
-permissions. See [`AUDIT.md`](AUDIT.md) §B/E for what each costs if removed (RCS is the only functional loss, from
-Carrier Services). Apply with `./debloat.sh --list lists/audit-removals-pending.tsv --apply` (and `--user 10`).
+Each carried Clearcut / Firebase Analytics / Measurement / Phenotype / location SDK references and extra
+permissions. All 5 removed for user 0; for user 10 only Carrier Services was installed and removed. See
+[`AUDIT.md`](AUDIT.md) §B/E for the evidence. The only functional loss is RCS chats in Google Messages (Carrier
+Services); SMS/MMS keep working. Restore any of them with `./restore.sh -p <package>`.
+
+### GMS permission hardening — `gms_privacy.sh`
+
+Play Services and GSF share UID 10144 and are born with every dangerous permission granted. On 2026-12-23,
+**25 runtime permissions were revoked for both packages on users 0 and 10**: SMS read/receive/send/MMS,
+call-log read/write, process outgoing calls, place calls, contacts read/write, camera, microphone, photos/videos/
+audio + media location, nearby Wi-Fi devices, body sensors, UWB ranging, Bluetooth scan/advertise, notifications,
+calendar and legacy storage. Left granted on purpose: fine/coarse/background location, `READ_PHONE_STATE`,
+`GET_ACCOUNTS`, `ACTIVITY_RECOGNITION`, `BLUETOOTH_CONNECT` (needed by push/accounts/fused location and mostly
+`SYSTEM_FIXED`). Run it per profile; `--revert` grants them back:
+
+```bash
+./gms_privacy.sh --show                # table of granted/denied for user 0
+./gms_privacy.sh --apply               # revoke (kills GMS processes for a moment; they respawn)
+./gms_privacy.sh --revert              # grant them back
+./gms_privacy.sh --user 10 --apply     # second profile
+```
+
+Trade-off: Google's SMS OTP autofill (SMS Retriever) stops working for apps that rely on Play services; codes still
+arrive as normal SMS. GMS `pm revoke` kills its processes, so if an RRO idmap is missing zygote will surface it at
+that moment — this is exactly how the `gmsconfig.asi` landmine was found.
 
 ## Keyboard swap — Gboard → HeliBoard
 
@@ -138,23 +163,23 @@ Carrier Services). Apply with `./debloat.sh --list lists/audit-removals-pending.
 
 ## Second profile — user 10 ("Personal")
 
-Debloated without switching profiles on the phone (`--user 10`): heavy (68) + deep (11) + sneaky (13 at the time) =
-**92 removed**, 292 → 201 packages including HeliBoard. Personal apps in that profile were left untouched
-(messaging, VPN, browser, smart-home, etc.). Only `com.motorola.paks` and `com.android.vending` were already disabled
-there. After the incident, `com.google.android.overlay.gmsconfig.asi` was restored for user 10 and
-`com.android.devicelockcontroller` still needs `pm install-existing --user 10` for parity (not needed for boot while
-it is installed for user 0).
+Debloated without switching profiles on the phone (`--user 10`): heavy (68) + deep (11) + sneaky (13 at the time,
+12 after restoring the RRO overlay) + Carrier Services = **92 removed**, 292 → **202** packages including HeliBoard
+and the restored `com.android.devicelockcontroller`. Personal apps in that profile were left untouched (messaging,
+VPN, browser, smart-home, etc.). Only `com.motorola.paks` and `com.android.vending` were already disabled there.
+GMS/GSF permissions were hardened on user 10 too.
 
-## Incident & current status
+## Incident & resolution
 
 While auditing, revoking `READ_CALL_LOG` from GMS killed its processes; the respawn exposed the missing idmap from
-the earlier RRO overlay uninstall, and the recovery reboot then exposed the missing Device Lock Controller package.
-Both fixes are applied in userdata (overlay reinstalled for users 0 and 10; `com.android.devicelockcontroller`
-reinstalled for user 0), but **the phone dropped off USB right afterwards (no ADB, no USB device seen by macOS)
-and has not returned**. It may simply need a physical power-cycle / cable re-plug. Expected state on next boot:
-user 0 = 190 packages, no `DEVICE_LOCK_CONTROLLER_SERVICE` or `GmsConfigOverlayASI` crash. If another removed package
-blocks a later boot stage, retry `adb shell pm install-existing --user 0 <pkg>` in a loop while `system_server` is
-briefly alive. Full timeline: [`AUDIT.md`](AUDIT.md) §Incident.
+the earlier RRO overlay uninstall (`com.google.android.overlay.gmsconfig.asi`), and the recovery reboot then exposed
+the missing Device Lock Controller package (`com.android.devicelockcontroller`). Both were restored from userdata over
+ADB (`pm install-existing`), then the phone dropped off USB right afterwards and stayed invisible for ~7 minutes.
+It came back on its own, unlocked: `sys.boot_completed=1`, user 0 = 190 packages, no new crash entries. Wave 4 and
+the GMS revokes were then applied and verified (185 / 202 packages; GMS processes respawned; Settings launched and
+the launcher resumed; 0 crashes since 19:20). If another removed package ever blocks a boot stage, retry
+`adb shell pm install-existing --user 0 <pkg>` in a loop while `system_server` is briefly alive. Full timeline:
+[`AUDIT.md`](AUDIT.md) §Incident.
 
 ## What is deliberately kept
 
@@ -199,8 +224,9 @@ immediately reset to `1`), so do them by hand in Settings:
 ./privacy.sh --revert   # stock values (1, 0, 0, 1, 1)
 ```
 
-`auto_wifi` and `upload_apk_enable` were added after reading the audit dump (both were `1` on the reference unit) and
-were not re-tested on the phone.
+`auto_wifi` and `upload_apk_enable` were added after reading the audit dump (both were `1` on the reference unit);
+they were applied on 2026-12-23 19:25 and read back as `0` (all five keys = 0). `network_recommendations_enabled`
+still resets to `1` (GMS-owned).
 
 ## Requirements
 
@@ -220,8 +246,10 @@ adb devices                 # confirm the phone is listed and authorised
 ./debloat.sh --apply        # remove wave 1 (logged to logs/)
 ./debloat.sh --list lists/deep.tsv --apply            # wave 2
 ./debloat.sh --list lists/aggressive.tsv --apply      # wave 3 — ONLY after HeliBoard (or another IME) is installed + selected!
-./debloat.sh --user 10 --list lists/deep.tsv --apply  # same for a second profile
+./debloat.sh --list lists/google-audit.tsv --apply    # wave 4: Find My Device, Google Home, Google One, Wallet, Carrier Services
+./debloat.sh --user 10 --list lists/deep.tsv --apply  # same for a second profile (repeat aggressive/google-audit as needed)
 ./privacy.sh                # optional: Wi-Fi wakeup/background scanning/APK upload keys
+./gms_privacy.sh --apply    # optional: revoke Play Services' dangerous runtime permissions (run per user)
 ./tweaks.sh                 # optional: 0.5x animations for a snappier feel
 ```
 
@@ -317,17 +345,20 @@ debloat.sh                 main script (dry-run by default, --apply to act)
 restore.sh                 undo a run / restore individual packages
 tweaks.sh                  optional 0.5x animation scales
 privacy.sh                 optional background scanning / Wi-Fi wakeup / APK upload settings
+gms_privacy.sh             revoke/re-grant GMS + GSF dangerous runtime permissions (reversible)
 lib/common.sh              shared adb/device helpers
-AUDIT.md                   Google + Motorola privacy audit, incidents, pending cuts (2026-12-23)
+AUDIT.md                   Google + Motorola privacy audit, evidence, incident and applied cuts (2026-12-23)
 lists/heavy.tsv            wave 1: 67 packages (devicelockcontroller removed — boot-critical)
 lists/deep.tsv             wave 2: 11 idle extras
 lists/aggressive.tsv       wave 3: Play Store, Moto OTA, Gboard (user 0)
 lists/sneaky.tsv           telemetry/ads stack already uninstalled on user 0; applied to user 10
-lists/audit-removals-pending.tsv   5 Google cuts found by the audit — NOT applied yet
+lists/google-audit.tsv     wave 4: Find My Device, Google Home, Google One, Wallet, Carrier Services (applied)
 lists/optional.tsv         extra candidates NOT removed by default — read each reason first
 results/debloat-log.tsv                  wave 1 result log (user 0)
 results/debloat-wave2-log.tsv            wave 2 result log (user 0)
 results/debloat-wave3-aggressive-u0.tsv  wave 3 result log (user 0)
+results/debloat-wave4-google-audit-u0.tsv  wave 4 result log (user 0)
+results/debloat-wave4-google-audit-u10.tsv wave 4 result log (user 10 — Carrier Services only)
 results/debloat-user10-wave1-heavy.tsv   user 10 heavy log
 results/debloat-user10-wave2-deep.tsv    user 10 deep log
 results/debloat-user10-wave3-telemetry.tsv  user 10 sneaky log

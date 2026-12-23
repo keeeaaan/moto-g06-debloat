@@ -27,8 +27,9 @@ On the reference G06 build, network_recommendations_enabled could be written
 but Play services immediately set it back to 1 (it is a GMS-controlled key),
 so the script only touches the keys above. auto_wifi and upload_apk_enable were
 added after reading the 2026-12-23 audit dump (both were 1 on the reference
-unit) and have not been re-tested on the phone since. Usage & diagnostics,
-Ads ID, etc. are GMS settings and need the manual toggles listed in the README.
+unit) and were applied and read back as 0 on the reference unit on 2026-12-23.
+Usage & diagnostics, Ads ID, etc. are GMS settings and need the manual toggles
+listed in the README.
 EOF
 }
 
