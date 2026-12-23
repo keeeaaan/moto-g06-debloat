@@ -1,6 +1,8 @@
 # Replacing Google Play Services with microG — the plan for this Moto G06 (`lagos`)
 
-Status: **GMS/GSF are already uninstalled (2026-12-23 19:55) on both profiles; microG itself waits for a Linux PC /
+Status: **phone factory-reset at ~20:30 on 2026-12-23 (back to stock Android 15; GMS/GSF restored) — the GMS-out
+state below was verified before the reset; all on-phone changes are undone. Read [`AGENTS.md`](AGENTS.md) before
+re-applying anything. Historical (19:55–20:19): GMS/GSF were uninstalled on both profiles; microG itself waits for a Linux PC /
 live-USB boot (no Linux machine at home right now) — planned for tomorrow, 2026-12-24.**
 > **20:20 update:** a final purge of Moto/Google leftovers worked on-device (user 0 = 171, user 10 = 190; Fossify
 > Launcher/Phone/Messages + Brave + eSpeak NG as defaults) but the reboot after removing

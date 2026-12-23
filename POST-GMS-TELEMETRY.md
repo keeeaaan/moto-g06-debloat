@@ -1,5 +1,10 @@
 # Telemetry left after removing Google Play Services (audit 2026-12-23 ~20:13)
 
+> **Audit status 2026-12-23 20:30:** later the same evening the phone was factory-reset (Recovery → Wipe data) after
+> removing `com.google.android.sdksandbox` proved boot-critical (see §5 and [`AGENTS.md`](AGENTS.md)). The phone is
+> stock Android 15 again; this document records the audit evidence and the candidate cuts. **Do not run the candidate
+> list as a batch** — `sdksandbox` was the one that killed boot; the Moto rows were never independently reboot-verified.
+
 Snapshot taken after GMS/GSF + Google Phone/Messages/Contacts/Clock/SetupWizard were removed from both profiles
 (user 0 = 189 packages, user 10 = 205; zero `gms`/`gsf` processes; no GMS services). Method: `dumpsys package`,
 `dumpsys activity services/processes`, `settings list …`, `ps`, `logcat`, plus streaming-dex scans of installed
@@ -84,7 +89,7 @@ RethinkDNS or PCAPdroid (VPN-based firewall + connection log) to see and block `
 `graph.facebook.com`, `app-measurement.com`, etc.; Private DNS with a blocking resolver (NextDNS/ControlD) also
 works.
 
-## 5. Candidate cuts from this audit (not yet applied — ask/verify)
+## 5. Candidate cuts from this audit (policy: one at a time, reboot-verify each; see AGENTS.md)
 
 1. `com.google.android.configupdater` — uninstall per user (harmless without GMS).
 2. `com.mediatek.duraspeed` — disable/uninstall (test boot/performance).

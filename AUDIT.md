@@ -1,5 +1,11 @@
 # AUDIT — what Google and Motorola actually left on the Moto G06
 
+> **20:30 update — the phone was factory-reset (Recovery → Wipe data).** After the 20:19 purge, removing
+> `com.google.android.sdksandbox` made PackageManagerService throw `There should exactly one sdk sandbox package;
+> found 0: matches=[]` in its constructor (before `pm` exists) → unfixable over ADB → factory reset. Everything is
+> undone on the phone; the repo keeps the evidence, lists and logs. **Read [`AGENTS.md`](AGENTS.md) before any
+> re-apply.** Pre-reset verified state: user 0 = 171, user 10 = 190.
+>
 > **Looking for the shareable findings document? See [`EXPOSED.md`](EXPOSED.md)** — it pulls every finding below
 > (plus the final verified state) into one readable exposé. This file keeps the raw evidence, timeline and incident log.
 

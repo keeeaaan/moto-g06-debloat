@@ -1,6 +1,8 @@
 # EXPOSED — what Google and Motorola had running on the Moto G06
 
 **A no-root forensic audit of the Motorola Moto G06 (2025, `lagos`, Android 15, build `VVOB35.78-66`).**
+*Status note (2026-12-23 20:30): the phone was factory-reset after the final purge removed the boot-critical
+`com.google.android.sdksandbox`; it is stock Android 15 again. See [`AGENTS.md`](AGENTS.md) for the do-not-remove list.*
 Everything here was read straight off the phone with ADB (`dumpsys package`, `dumpsys activity`,
 `cmd appops`, `settings list …`, `dumpsys device_policy`) or extracted by unzipping the stock APKs and scanning
 their dex files. No root, no guesswork, no "random debloat list". Commands to reproduce are at the bottom.

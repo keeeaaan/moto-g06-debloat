@@ -1,3 +1,9 @@
+# HISTORICAL — DO NOT RUN AS A BATCH.
+# This list was applied on 2026-12-23 20:19 together with com.google.android.sdksandbox (since removed from the list).
+# The phone worked in that live session, but the reboot that followed only proved that removing sdksandbox is fatal
+# (PackageManagerService constructor crash -> factory reset required). The reboot safety of the remaining Moto/Google
+# system rows below was NEVER verified. If you want any of them gone, test ONE package at a time with a reboot +
+# `logcat -d -b crash` check. Low-risk user-space preloads live in lists/preload-bloat.tsv.
 # DO NOT ADD com.google.android.sdksandbox (SDK Sandbox) HERE. It is boot-critical: PackageManagerService
 # throws "There should exactly one sdk sandbox package; found 0: matches=[]" in its constructor, before the
 # package service registers — so `pm install-existing` cannot rescue it. Only a factory reset/ROM flash fixes it.

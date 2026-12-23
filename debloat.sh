@@ -63,6 +63,10 @@ resolve_device
 check_moto_g06
 check_user_exists "$USER_ID"
 
+# Packages that must never be removed by this script (boot-critical / OS plumbing / RRO overlays).
+# See AGENTS.md and README "Never uninstall these". Dry runs mark them REFUSED; --apply skips them.
+PROTECTED_RE='^(com\.android\.devicelockcontroller|com\.(google\.)?android\.sdksandbox)$|overlay|^android\.auto_generated_rro_product__$|^com\.android\.(systemui|settings|providers\.settings|phone|shell|packageinstaller|webview|networkstack|networkstack\.tethering|ext\.services|cellbroadcastreceiver|cellbroadcastservice)$|^com\.google\.android\.(permissioncontroller|providers\.media\.module|networkstack.*|packageinstaller|webview|ext\.services|ext\.shared|cellbroadcastreceiver|cellbroadcastservice|captiveportallogin|photopicker|documentsui|appsearch\.apk|modulemetadata|wifi\.dialog|setupwizard)$|^com\.google\.(mainline\.telemetry|cellbroadcastuiresoverlay)$'
+
 MODEL=$(adb_cmd shell getprop ro.product.model </dev/null 2>/dev/null | tr -d '\r')
 CODENAME=$(adb_cmd shell getprop ro.product.device </dev/null 2>/dev/null | tr -d '\r')
 BUILD=$(adb_cmd shell getprop ro.build.display.id </dev/null 2>/dev/null | tr -d '\r')
@@ -95,6 +99,7 @@ REMOVED=0
 DISABLED=0
 FAILED=0
 SKIPPED=0
+REFUSED=0
 
 while IFS=$'\t' read -r raw_pkg group note; do
   # Skip blank lines, comments and malformed rows.
@@ -106,6 +111,14 @@ while IFS=$'\t' read -r raw_pkg group note; do
   NOTE=$(clean_field "${note:-}")
 
   TOTAL=$((TOTAL + 1))
+
+  # Hard safety guard: never remove boot-critical / OS / overlay packages (see AGENTS.md).
+  if printf '%s\n' "$PKG" | grep -qE "$PROTECTED_RE"; then
+    REFUSED=$((REFUSED + 1))
+    printf '  REFUSED  %-45s (protected / boot-critical — see AGENTS.md)\n' "$PKG"
+    [ "$APPLY" -eq 1 ] && printf 'REFUSED\t%s\t%s\t%s\n' "$PKG" "$GROUP" "$NOTE" >> "$LOG"
+    continue
+  fi
 
   if ! printf '%s\n' "$INSTALLED" | grep -qx "$PKG"; then
     SKIPPED=$((SKIPPED + 1))
@@ -143,13 +156,13 @@ done < "$LIST"
 
 printf '\n'
 if [ "$APPLY" -eq 0 ]; then
-  printf 'Dry run complete: %s in list, %s would be removed, %s not installed for user %s.\n' \
-    "$TOTAL" "$TOUCH" "$SKIPPED" "$USER_ID"
+  printf 'Dry run complete: %s in list, %s would be removed, %s refused (protected), %s not installed for user %s.\n' \
+    "$TOTAL" "$TOUCH" "$REFUSED" "$SKIPPED" "$USER_ID"
   printf 'Run again with --apply to debloat. Back up your data first; you accept the risk.\n'
 else
   cp "$LOG" "$ROOT_DIR/logs/latest.tsv"
-  printf 'Done: %s removed, %s disabled, %s failed, %s skipped (not installed) of %s listed.\n' \
-    "$REMOVED" "$DISABLED" "$FAILED" "$SKIPPED" "$TOTAL"
+  printf 'Done: %s removed, %s disabled, %s failed, %s refused (protected), %s skipped (not installed) of %s listed.\n' \
+    "$REMOVED" "$DISABLED" "$FAILED" "$REFUSED" "$SKIPPED" "$TOTAL"
   printf 'Log: %s\n' "${LOG#"$ROOT_DIR"/}"
   if [ "$FAILED" -gt 0 ]; then
     printf 'Packages marked FAILED are protected by the system and were left untouched; this is normal for e.g. com.motorola.paks.\n'
