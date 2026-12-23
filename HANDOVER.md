@@ -1,0 +1,149 @@
+# HANDOVER — Linux VM (<VM-IP>): Moto G06 (`lagos`) unlock → LineageOS-GSI → microG
+
+**Written 2026-12-23 ~21:35 by the macOS session (<MAC-IP>).**
+The Moto G06 is now plugged into **this Linux VM (<VM-IP>)**. The Mac cannot see the phone on USB and could
+not SSH into this VM (no credentials). This file is the full handover: read it, then `AGENTS.md`, `LINEAGE.md` and
+`MICROG.md` before touching the phone.
+
+## What the phone is right now (as handed over)
+
+- **Model:** Motorola Moto G06 2025, codename `lagos`, XT2535 family, MediaTek Helio G81 Ultra, **4 GB RAM**, 64 GB
+  storage, **no NFC** (`nonfc_dsds`), **bootloader LOCKED**, verified boot green, `ro.debuggable=0`, `adb root` denied.
+- **Build:** `VVOB35.78-66` (Android 15, security patch 2025-09-05). Kernel 6.6.x GKI.
+- **Only user 0 (Owner) exists** — the old secondary profile (user 10) was removed by the 2026-12-23 factory reset.
+- **State:** stock Android 15 minus debloat; user 0 = **189 packages**; **no Google Play Services / GSF / Play Store**
+  (removed); no GMS processes. Defaults: **HOME = Lawnchair 16.0.0-beta1.0** (`app.lawnchair`), SMS = Fossify Messages,
+  DIALER = Fossify Phone, BROWSER = Brave, IME = HeliBoard 4.2, TTS = eSpeak NG (Google TTS removed).
+  Installed from F-Droid/official: F-Droid, Aurora 4.8.6, Fossify Phone/Contacts/Messages/Calendar/Clock/Calculator/
+  Notes/Gallery/Home, Organic Maps, eSpeak NG, Breezy Weather, Lawnicons 2.19.0, Brave 1.85.120, HeliBoard 4.2,
+- **UI:** Lawnchair 16 Pixel-style setup (themed icons + Lawnicons, 5×5 grid, 5-icon dock Phone/Messages/Brave/Gallery/
+  Camera, At a Glance on, notifications access granted, suggestion features off); system icon shape `round`; battery %
+  on; gesture nav; **official Pixel 10 wallpaper "blue and coral floating forms"** on home+lock; 12 official Pixel 10
+  wallpapers in `/sdcard/Pictures/Pixel10Wallpapers/` (pixel10-1..15 selection — **back these up to the VM before the
+  unlock wipes internal storage**).
+- **Moto RAM boost = 8 GB** (`com.ape.performances/.ui.activity.ZRamSettingsActivity`; screen shows "12 GB — Device
+  memory 4 GB / RAM boost 8 GB"; `persist.sys.zram_wb_size.user=8G`). `/proc/meminfo` `SwapTotal` = 3.43 GB zram;
+  4 GB is the physical RAM. **Keep `com.ape.performances` installed** (it's the RAM-boost UI/app).
+- **Settings applied:** animations 0.5×; `screen_off_timeout=2147483647`; `wifi_wakeup_enabled=0`,
+  `wifi_scan_always_enabled=0`, `ble_scan_always_enabled=0`, `auto_wifi=0`, `upload_apk_enable=0`,
+  `package_verifier_enable=0`, `verifier_verify_adb_installs=0`, `package_verifier_user_consent=-1`.
+- **Install lockdown:** `REQUEST_INSTALL_PACKAGES` appop = `ignore` for all 95 remaining Google/Motorola/Ape/Ontim/
+  Dolby/MediaTek/Trustonic packages (system package installer `com.google.android.packageinstaller` left as-is).
+- **Removed in the pre-handover speed pass:** Google Wallpapers, Google TTS, Google ConfigUpdater, Moto Launcher,
+  Moto Face Unlock, CoreSettingsExt (`com.motorola.coresettingsext`), Moto Secure Core (`com.motorola.motosecurecore`).
+  Restore any with `adb shell pm install-existing --user 0 <pkg>`.
+- **Known harmless quirk:** the Moto ROM **force-restores/re-enables `com.google.android.setupwizard` on every boot**;
+  without GSF it crashes silently once or twice per boot (no dialog/notification; only crash-buffer entries).
+  `com.android.devicelockcontroller` is installed (system-required). `com.android.vending`, OTA, DT Ignite, Aura,
+  Moto installer, auto-install layout, GMS, GSF are **absent** (`pm list packages --user 0` count = 0 for each).
+
+## 🚫 HARD RULES (read `AGENTS.md` too — these have already caused two real bootloops)
+
+1. **NEVER uninstall/disable** `com.google.android.sdksandbox` / `com.android.sdksandbox` — PackageManagerService
+   throws `There should exactly one sdk sandbox package; found 0` in its constructor before `pm` exists → **factory reset
+   only**. (This exact mistake forced the 20:30 reset.) Same for `com.android.devicelockcontroller` (system_server boot
+   crash) and **any RRO overlay** (names containing `overlay`, `com.google.android.overlay.*`, etc. — zygote idmap crash).
+2. Do **not** run the debloat lists blindly on the phone again from this VM — the phone is already debloated; the lists
+   are for reference. If you must remove something, follow `AGENTS.md`: classify (`/data/app` user app = low risk;
+   `/system`/`/apex` = high risk), check framework references, **one risky package at a time**, wait ~25 s + `sync`
+   before reboot, then reboot + verify (`sys.boot_completed=1`, roles, launcher, Settings, `logcat -d -b crash`).
+3. **Unlock wipes the phone (again).** Before starting: pull `/sdcard/Pictures/Pixel10Wallpapers`, any photos/docs,
+   note the current build number, and check battery > 50 %. Backups are the owner's responsibility; nothing on the
+   phone is critical (fresh reset 20:30 + FOSS apps).
+4. Never modify the **preloader** partition after unlocking (permanent brick). Don't relock the bootloader. Flashing
+   stock bootloader/OTA removes `kaeru` and re-locks.
+5. This phone's stock setup quirk: `adb shell setprop persist.bluetooth.btsnooplogmode disabled` is denied by SELinux;
+   if Bluetooth crash-loops, set Developer options → "Enable Bluetooth HCI snoop log" → **Disabled** in UI.
+
+## Goal for this VM
+
+1. **Unlock the bootloader** with the `kaeru` / `tanuki` exploit (Linux-only; that's why the phone is plugged in here).
+2. **Install LineageOS-GSI + microG** (or the TrebleDroid AOSP 16 / crDroid GSI + KernelSU + microG found stable for
+   `lagos`), following [`LINEAGE.md`](LINEAGE.md) and [`MICROG.md`](MICROG.md).
+3. Test and report: boot, calls/SMS, mic after a call (known GSI bug in the crDroid guide), camera, fingerprint,
+   Bluetooth, Wi-Fi, push notifications via microG with screen off, Play Integrity apps (Snapchat/banking may still
+   refuse — expected).
+
+## Step 0 — verify the VM sees the phone
+
+```bash
+lsusb | grep -i motorola                      # Motorola device on USB?
+adb devices -l                                # authorised? accept "Allow USB debugging" on the phone if prompted
+adb shell 'getprop ro.product.device; getprop ro.build.display.id; getprop ro.boot.flash.locked'   # lagos / VVOB35.78-66 / 1
+adb shell 'pm list packages --user 0 | wc -l' # ≈189
+```
+If `adb`/`fastboot` are missing on Debian: `sudo apt-get update && sudo apt-get install -y android-sdk-platform-tools-common adb fastboot python3 python3-pip libusb-1.0-0` (or download
+platform-tools from Google). Ensure udev rules allow the Motorola vendor ID (usually `22b8`) — run as root/sudo for
+the exploit anyway.
+
+**Back up first (unlock wipes /data and internal storage):**
+```bash
+mkdir -p ~/moto-backup && adb pull /sdcard/Pictures/Pixel10Wallpapers ~/moto-backup/ 2>/dev/null || true
+adb shell 'pm list packages --user 0' > ~/moto-backup/packages-before-unlock.txt
+# also pull DCIM/Documents/Download if anything matters; note any 2FA/accounts set up on the phone
+```
+
+## Step 1 — unlock (kaeru / tanuki)
+
+- Get **`tanuki-lagos`** from the XDA thread (official attachment only):
+  <https://xdaforums.com/t/unlock-bootloader-motorola-motorola-g06-g06-power-lagos.4780825>
+  (also referenced in <https://github.com/HenSeries/moto-g06-crdroid> → `GUIDE.md`; DroidWin write-up:
+  <https://droidwin.com/how-to-unlock-bootloader-on-motorola-g06-power-via-exploit>).
+- Process (per the thread): extract the package, run `sudo ./tanuki.sh` in a terminal; press **Enter** to accept,
+  **power the phone completely off** and disconnect USB, press Enter again, then connect the powered-off phone over USB
+  (no buttons). It uses Penumbra + MediaTek BROM to unlock seccfg and installs **kaeru** (bootloader shim that keeps the
+  bootloader unlocked across reboots). Success indicator: **kaeru logo** on screen → phone boots to **fastboot**.
+- If fastboot shows `Device is LOCKED`, do NOT continue to flashing; re-read the guide/report. Do not use any paid
+  unlock sites; the XDA package is free.
+- Keep `kaeru` installed; never flash `preloader`; never run `fastboot oem lock`/relock.
+
+## Step 2 — pick the OS route (details + links in `LINEAGE.md` / `MICROG.md`)
+
+- **Route A — GSI (LineageOS GSI / TrebleDroid AOSP 16 / crDroid GSI) + KernelSU Next + microG:**
+  follow `HenSeries/moto-g06-crdroid/GUIDE.md` for `lagos` (step-by-step for this exact model: unlock, GSI flash via
+  fastbootd, KernelSU Next patched `init_boot`, Mountify metamodule, microG as a system app without signature spoofing).
+  Known caveats from that guide: after a SIM call the mic can stay broken until reboot; GSI camera/telephony quirks.
+  There is **no official LineageOS build for `lagos`** — only GSIs.
+- **Route B — stock + KernelSU Next + microG-no-sigspoof module:** keeps Moto camera/telephony/Dolby; patch
+  `init_boot.img` from the **exact matching firmware** (`VVOB35.78-66`, or the current build if an OTA ran) in the
+  KernelSU app, `fastboot flash init_boot <patched>`, then install a microG-no-sigspoof Magisk/KernelSU module
+  (`SelfRef/noogle-magisk` Catfish variant or `IsHacker003/microG_no_sigspoof`) + microG Services/Companion.
+- **Do not reuse the old debloat/root boot images from other builds.** Match the build exactly.
+
+## Step 3 — microG + apps afterward
+
+- microG Services + Companion from <https://github.com/microg/GmsCore/releases> (or microG F-Droid repo).
+- Enable **Google device registration** + **Cloud Messaging**, allow background, battery unrestricted, reboot, open
+  each app once (WhatsApp/Reddit etc.) so they register for push. `mtalk.google.com` must be reachable.
+- Reinstall FOSS stack from F-Droid (HeliBoard, F-Droid, Aurora, Fossify suite, Organic Maps, eSpeak NG, Breezy Weather,
+  (it has no sign-up).
+- microG does **not** restore Google Discover/At a Glance weather or Play Integrity–locked apps; Snapchat is hit-and-miss.
+
+## Rollback
+
+Keep the stock firmware files for the phone's exact build. If the GSI/root setup misbehaves: flash back stock
+`boot`/`init_boot`/`system` via fastboot/Penumbra per the guide, or use stock recovery → Wipe data/factory reset.
+(Recovery "No command" screen: hold Power, press Volume Up once → wipe menu.)
+
+## Repo pointers
+
+- `AGENTS.md` — hard-block list, workflow, recovery playbook, verified device facts (read first).
+- `LINEAGE.md` — LineageOS-GSI + microG checklist for Linux day (files, steps, rollback).
+- `MICROG.md` — why microG needs unlock/signature-spoofing, the `lagos` route, microG setup/action plan.
+- `EXPOSED.md` / `AUDIT.md` / `POST-GMS-TELEMETRY.md` — what was found/removed on this phone (context only).
+- `lists/`, `logs/`, `results/` — debloat lists/logs (do not re-apply blindly; see AGENTS.md).
+- Git remote: `https://github.com/keeeaaan/moto-g06-debloat` (latest commit on `main`).
+
+## Prompt for the VM's agent (copy/paste)
+
+> You are on the Linux VM at <VM-IP> with the Moto G06 (`lagos`, build `VVOB35.78-66`, Android 15, 4 GB RAM,
+> bootloader locked) plugged into USB. Clone/read `https://github.com/keeeaaan/moto-g06-debloat` — specifically
+> `HANDOVER.md`, `AGENTS.md`, `LINEAGE.md`, `MICROG.md`. Do not remove `com.google.android.sdksandbox`,
+> `com.android.devicelockcontroller`, or any overlay package from the phone (hard bricks). Back up
+> `/sdcard/Pictures/Pixel10Wallpapers` and any user files to the VM first — unlock wipes the phone. Then: verify
+> `lsusb`/`adb devices`/`fastboot devices`, unlock the bootloader with the `tanuki-lagos`/`kaeru` exploit (never touch
+> the preloader; power the phone off when the tool says so), then follow `LINEAGE.md` to install a LineageOS/TrebleDroid
+> GSI (or stock + KernelSU + microG-no-sigspoof module) and set up microG Services + Companion. After flashing, test
+> boot (`sys.boot_completed=1`), calls/SMS, mic after a call, camera, fingerprint, Bluetooth, Wi-Fi and push
+> notifications with screen off; record results and update the repo docs/AGENTS.md current state. Report back what
+> worked, what didn't, and the exact images/modules used.

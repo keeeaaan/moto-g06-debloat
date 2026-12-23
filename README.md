@@ -52,6 +52,7 @@ full LineageOS-GSI / microG switch once a Linux machine is available.
 | File | What it is |
 |---|---|
 | [`AGENTS.md`](AGENTS.md) | **Operating rules for agents/anyone editing lists**: HARD BLOCK packages, verification workflow, recovery playbook, verified device facts. Read before any change. |
+| [`HANDOVER.md`](HANDOVER.md) | **Linux VM (<VM-IP>) handover**: current phone state, unlock → LineageOS-GSI → microG steps, backup, hard rules, copy-paste prompt for the VM's agent. |
 | [`EXPOSED.md`](EXPOSED.md) | Shareable write-up of what Google and Motorola had on the phone (283 privileged GMS permissions, auto-granted SMS/call-log/camera/mic/location, tracker SDKs in remaining APKs, Branch in Moto Launcher, protected Firebase Moto package, pre-installed ad-tech). |
 | [`AUDIT.md`](AUDIT.md) | Raw audit evidence, per-package findings, incident timelines (Devicelock bootloop, RRO idmap, sdk sandbox), applied waves. |
 | [`POST-GMS-TELEMETRY.md`](POST-GMS-TELEMETRY.md) | What telemetry remained after Play Services removal (Google leftovers, Moto/MTK network-capable packages, third-party SDK scan, candidate cuts). |
