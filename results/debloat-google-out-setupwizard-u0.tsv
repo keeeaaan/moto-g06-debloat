@@ -1,0 +1,14 @@
+# moto-g06-debloat log
+# date: 2026-12-23 19:57:09
+# device: moto g06 (lagos)
+# build: VVOB35.78-66
+# user: 0
+# list: lists/google-out.tsv
+# status	package	group	note
+SKIPPED	com.google.android.dialer	google	Google Phone/Dialer. Replaced by Fossify Phone (already set as the DIALER role holder on both users; runtime permissions pre-granted). Undo: ./restore.sh -p com.google.android.dialer
+SKIPPED	com.google.android.apps.messaging	google	Google Messages (SMS/MMS + Jibe RCS). Replaced by Fossify Messages (SMS role holder on both users; permissions pre-granted). RCS already dead after Carrier Services was removed. Undo: ./restore.sh -p com.google.android.apps.messaging
+SKIPPED	com.google.android.contacts	google	Google Contacts front-end. Replaced by Fossify Contacts; contact data is stored in AOSP com.android.providers.contacts and is untouched. Undo: ./restore.sh -p com.google.android.contacts
+SKIPPED	com.google.android.deskclock	google	Google Clock. Replaced by Fossify Clock. Undo: ./restore.sh -p com.google.android.deskclock
+SKIPPED	com.google.android.gms	google	Google Play Services — the whole point: shared UID 10144, 283 privileged permissions, FCM, Clearcut. Removed while microG is not yet installable on locked stock (needs unlock, see MICROG.md). Expect: no FCM push (apps fall back to own sockets or lose instant notifications), Snapchat likely broken. Undo: adb shell pm install-existing --user 0 com.google.android.gms (and gsf), or ./restore.sh -p com.google.android.gms.
+SKIPPED	com.google.android.gsf	google	Google Services Framework — GMS companion (shared UID 10144). Undo: adb shell pm install-existing --user 0 com.google.android.gsf
+REMOVED	com.google.android.setupwizard	google	Google Setup Wizard. Crashed on every boot once GSF/GMS were gone (PairingBootReceiver -> SecurityException: provider com.google.android.gsf.gservices not found). Dormant otherwise. Undo: ./restore.sh -p com.google.android.setupwizard

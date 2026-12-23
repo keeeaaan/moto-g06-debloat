@@ -24,6 +24,17 @@ No root. No custom ROM. No wiping. Just `pm uninstall --user 0` with a per-packa
 >   profile with [`gms_privacy.sh`](gms_privacy.sh) (SMS, call log, contacts, camera, mic, media, nearby Wi-Fi/BLE,
 >   body sensors, UWB, notifications, calendar — only location, `READ_PHONE_STATE`, `GET_ACCOUNTS`,
 >   `ACTIVITY_RECOGNITION`, `BLUETOOTH_CONNECT` remain granted).
+> - **Google Play Services is OUT (2026-12-23 19:55):** `com.google.android.gms` + `com.google.android.gsf` removed on both
+>   profiles (user 0 + user 10), along with Google Phone/Dialer, Google Messages, Google Contacts, Google Clock and
+>   Google SetupWizard — see [`lists/google-out.tsv`](lists/google-out.tsv) and
+>   `results/debloat-google-out-u0.tsv` / `-u10.tsv`. Fossify Phone (DIALER role), Fossify Messages (SMS role) and
+>   Brave (BROWSER role) are the defaults on both profiles, with runtime permissions pre-granted; Fossify
+>   Contacts/Calendar/Clock/Calculator/Notes/Gallery + Organic Maps are installed. Phone booted twice without GMS
+>   (Bluetooth ON, HeliBoard, screen auto-lock off, zero GMS processes). No microG yet — that still needs the
+>   Linux/unlock route in [`MICROG.md`](MICROG.md). **SetupWizard note:** this ROM force-restores
+>   `com.google.android.setupwizard` on every boot even after `pm uninstall` + `pm disable-user` (it then crashes once
+>   on BOOT_COMPLETED because GSF is gone); it was suspended with `pm suspend` at 20:00 and the phone had not
+>   re-enumerated on USB at the time of writing (same hub quirk as before). Restore anything with `./restore.sh -p <pkg>`.
 > - **Prep for the microG switch (2026-12-23 evening):** FOSS replacements pre-installed on both profiles alongside
 >   the Google defaults — Fossify Phone/Contacts/Messages/Calendar/Clock/Calculator/Notes/Gallery + Organic Maps
 >   (8 new apps; counts now user 0 = **195**, user 10 = **211**); Play Services "Opt out of Ads Personalisation" switch

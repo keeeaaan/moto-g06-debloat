@@ -1,7 +1,7 @@
 # Replacing Google Play Services with microG — the plan for this Moto G06 (`lagos`)
 
-Status: **planned for tomorrow, 2026-12-24** — parked until a Linux PC / live-USB boot is available (there is no
-Linux machine at home right now). Everything below is the researched route for the exact phone (Moto G06 2025,
+Status: **GMS/GSF are already uninstalled (2026-12-23 19:55) on both profiles; microG itself waits for a Linux PC /
+live-USB boot (no Linux machine at home right now) — planned for tomorrow, 2026-12-24.** Everything below is the researched route for the exact phone (Moto G06 2025,
 `lagos`, Android 15, build `VVOB35.78-66`). No root, no unlock attempted yet; the phone is currently debloated +
 GMS-permission-hardened stock, with FOSS replacements pre-installed (see "Done now" below).
 
@@ -78,6 +78,33 @@ Community guides exist and have been followed on this exact model (sources at th
    camera, mic, notifications, Bluetooth (remember Developer options → Enable Bluetooth HCI snoop log stays Disabled).
 7. **Rollback plan:** stock firmware flash via fastboot/Penumbra if the phone won't boot; keep backups and firmware
    files on the Linux USB/Mac.
+
+## Google is already out (2026-12-23 19:55–20:00)
+
+- Removed from **both** profiles (user 0 + user 10): `com.google.android.gms`, `com.google.android.gsf`,
+  `com.google.android.dialer`, `com.google.android.apps.messaging`, `com.google.android.contacts`,
+  `com.google.android.deskclock`, `com.google.android.setupwizard` (`lists/google-out.tsv`; logs
+  `results/debloat-google-out-u0.tsv`, `-u10.tsv`). Counts went 195 → **188** (u0) and 211 → **204** (u10) if
+  SetupWizard stays away; 189 / 205 while this ROM force-restores SetupWizard at boot.
+- Roles set on both profiles: **SMS = org.fossify.messages, DIALER = org.fossify.phone, BROWSER = com.brave.browser**,
+  HOME = Moto Launcher. Runtime permissions pre-granted to the Fossify suite + Organic Maps. Contacts data stays in
+  `com.android.providers.contacts` (untouched).
+- Phone booted **twice** without GMS/GSF with Bluetooth ON, HeliBoard, screen auto-lock off, launcher up and zero
+  GMS processes.
+- **SetupWizard quirk:** Motorola/MTK force-restores `com.google.android.setupwizard` on every boot even after
+  `pm uninstall -k --user 0` + `pm disable-user`; because GSF is gone its `PairingBootReceiver` then crashes once at
+  boot (`SecurityException: Failed to find provider com.google.android.gsf.gservices`). Shell cannot disable the
+  receiver component. `pm suspend --user 0/10 com.google.android.setupwizard` was set at 20:00 (suspended=true) and the
+  phone was rebooted; it had not reappeared on USB when this was written (the same USB-hub drop seen earlier —
+  re-plug / power-cycle if needed). To undo the suspension: `pm unsuspend --user 0 com.google.android.setupwizard`.
+- **Not removed on purpose:** mainline/OS Google-signed modules (`com.google.android.ext.services`,
+  `permissioncontroller`, `providers.media.module`, `networkstack*`, `captiveportallogin`, `cellbroadcast*`,
+  `sdksandbox`, `appsearch`, overlays, `mainline.telemetry`), plus Google TTS (Organic Maps voice guidance) and
+  Google Wallpapers (only SET_WALLPAPER picker). They are Android plumbing, not the Google account/push stack.
+- **What to expect until microG:** no FCM push (apps fall back to their own sockets if they have one; Snapchat likely
+  won't work; WhatsApp on user 10 may work if battery optimisation is off). `./restore.sh -p com.google.android.gms`
+  (and `com.google.android.gsf`, `com.google.android.apps.messaging`, `com.google.android.dialer`) brings the Google
+  stack back any time.
 
 ## Done now (2026-12-23 evening) — ready for tomorrow
 
