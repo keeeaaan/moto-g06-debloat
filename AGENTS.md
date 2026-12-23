@@ -29,6 +29,15 @@ Read this **before touching the phone or any list**. These rules exist because t
     system icon shape overlay `com.android.theme.icon.round` enabled, `status_bar_show_battery_percent=1`, gesture nav
     (`navigation_mode=2`). **Breezy Weather 6.2.3** installed as weather app/widget; Fossify Home stays as fallback.
     Screen is locked after reboot (PIN) — unlocking is user-side; home config already verified via `topResumedActivity`.
+  - Wallpaper/lock (2026-12-23 21:10–21:15): **official Pixel 10 stock wallpaper "blue and coral floating forms"**
+    (2160×2424 JPEG, from binarycores.com mirror of Pixel 10 stock wallpapers) set for **both home and lock screen**
+    via Fossify Gallery `SetWallpaperActivity` (`am start -a android.intent.action.SET_WALLPAPER` → Gallery → pick file →
+    Save → "Home and lock screen"). 12 official Pixel 10 wallpapers are on the phone at
+    `/sdcard/Pictures/Pixel10Wallpapers/` (pixel10-1,2,3,5,6,7,9,10,11,13,14,15.jpg; media scan done via
+    `content call --uri content://media --method scan_volume --arg external_primary`). Lawnchair "Show suggestion features"
+    turned OFF so it stops auto-filling dock slots; dock pinned to 5 fixed icons: Fossify Phone, Fossify Messages,
+    Brave, Fossify Gallery, Camera. Lock screen stays stock Moto/AOSP (clock colour+size customisation available in
+    Wallpaper & style); Pixel weather/Now Playing/Discover need Google app or a SystemUI mod = LineageOS-GSI later.
   - Final verified state (21:00): **user 0 = 195 packages**, 18 third-party, **zero GMS/GSF processes**,
     `logcat -b crash` = only the one silent `com.google.android.setupwizard` boot crash (ROM force-restores it;
     harmless). Bluetooth ON and no BT crash (HCI snoop log default after reset is fine; keep it Disabled).

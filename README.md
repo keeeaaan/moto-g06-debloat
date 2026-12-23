@@ -26,6 +26,9 @@ full LineageOS-GSI / microG switch once a Linux machine is available.
 >   notification-listener access granted (notification dots), **Breezy Weather 6.2.3** installed as weather widget,
 >   round icon-shape overlay, battery % in status bar, gesture nav, Brave search bar. Lock screen is stock Moto (needs a
 >   SystemUI overlay/ROM for full Pixel lock-screen parity; LineageOS-GSI later). Fossify Home kept as backup launcher.
+>   **Wallpaper (21:15):** official **Pixel 10 "blue and coral floating forms"** wallpaper set on both home + lock via
+>   Fossify Gallery; 12 official Pixel 10 wallpapers saved at `/sdcard/Pictures/Pixel10Wallpapers/` for switching.
+>   Lawnchair suggestions OFF (stable dock): Fossify Phone · Fossify Messages · Brave · Fossify Gallery · Camera.
 > - **Verified final state (21:00):** user 0 = **195 packages**, 18 third-party, **zero GMS/GSF processes**;
 >   `logcat -b crash` has only the one silent `com.google.android.setupwizard` boot crash (ROM force-restores it;
 >   harmless). Bluetooth ON, no BT crash.
