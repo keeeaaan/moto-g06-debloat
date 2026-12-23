@@ -160,8 +160,10 @@ The Debian VM (`<vm-host>`, <VM-IP>, Proxmox, QEMU xHCI + "Use USB Port" passthr
 - **microG no-sigspoof v1.23** (`microG-nosigspoof-systemless.zip` from the VM) installed with `ksud module install`, rebooted,
   then `cd /data/adb/modules/microg_no_sigspoof && sh action.sh` (all permissions granted). GmsCore/Phonesky/GSF now run as
   system apps (`/system/product/priv-app/*MG`, versions 0.3.15.250932 / 0.3.15.40226).
-- **Swap:** guide's `modules/swap_4gb` installed to `/data/adb/modules/swap_4gb` — 4 GiB `/data/swapfile` became active at boot
-  (alongside existing 2 GiB zram0). Total ~7.6–9.6 GB.
+- **Swap (12 GB RAM):** guide's `modules/swap_4gb` installed to `/data/adb/modules/swap_4gb`, then modified: `SIZE=6G` (6 GiB
+  `/data/swapfile`, `SIZE_BYTES=6442450944`) so the boot script recreates/swapon's it. Verified after reboot: MemTotal
+  3,813,848 kB + SwapTotal 8,389,064 kB (2 GiB zram0 + 6 GiB swapfile) = 12,202,912 kB ≈ 12 GB, identical to stock's
+  8 GB RAM boost. Swapfile takes ~30 s after boot to finish initialising.
 - **Wallpapers restored:** 12 Pixel 10 JPGs back in `/sdcard/Pictures/Pixel10Wallpapers`.
 - **Not yet done:** FOSS apps reinstall (Lawnchair 16, Brave, Fossify suite, HeliBoard, F-Droid, Aurora, Organic Maps,
   + Pixel Launcher Enhanced (APKs not downloaded yet), swap module re-verify after next boot, real-device tests
