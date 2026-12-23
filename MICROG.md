@@ -1,7 +1,13 @@
 # Replacing Google Play Services with microG — the plan for this Moto G06 (`lagos`)
 
 Status: **GMS/GSF are already uninstalled (2026-12-23 19:55) on both profiles; microG itself waits for a Linux PC /
-live-USB boot (no Linux machine at home right now) — planned for tomorrow, 2026-12-24.** Everything below is the researched route for the exact phone (Moto G06 2025,
+live-USB boot (no Linux machine at home right now) — planned for tomorrow, 2026-12-24.**
+> **20:20 update:** a final purge of Moto/Google leftovers worked on-device (user 0 = 171, user 10 = 190; Fossify
+> Launcher/Phone/Messages + Brave + eSpeak NG as defaults) but the reboot after removing
+> `com.google.android.sdksandbox` put the phone in a system_server crash loop — that package is boot-critical
+> (PackageManagerService requires exactly one sdk sandbox package before `pm` exists). The phone needs a factory reset
+> via Recovery (wipes data, restores stock/GMS). After reset: redo the safe debloat lists (never sdksandbox,
+> devicelockcontroller, or overlays), or go straight for the unlock → microG route when Linux is available. Everything below is the researched route for the exact phone (Moto G06 2025,
 `lagos`, Android 15, build `VVOB35.78-66`). No root, no unlock attempted yet; the phone is currently debloated +
 GMS-permission-hardened stock, with FOSS replacements pre-installed (see "Done now" below).
 

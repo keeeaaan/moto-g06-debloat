@@ -24,6 +24,16 @@ No root. No custom ROM. No wiping. Just `pm uninstall --user 0` with a per-packa
 >   profile with [`gms_privacy.sh`](gms_privacy.sh) (SMS, call log, contacts, camera, mic, media, nearby Wi-Fi/BLE,
 >   body sensors, UWB, notifications, calendar — only location, `READ_PHONE_STATE`, `GET_ACCOUNTS`,
 >   `ACTIVITY_RECOGNITION`, `BLUETOOTH_CONNECT` remain granted).
+> - **2026-12-23 20:19–20:20 — final purge + incident:** removed the 4 Play-Store partner preloads (Perplexity, Copilot,
+>   LinkedIn, Adobe Scan) and 16 more Moto/Google leftovers (MotoSetupWizard, MotoSecureCore, CoreSettingsExt,
+>   MotoLegalSettings, OntimGesture, Dolby UI, Face Unlock, Sound Recorder, Moto Launcher → **Fossify Launcher**,
+>   ConfigUpdater, Google Wallpapers, Google TTS → **eSpeak NG**, `com.google.android.sdksandbox`). Everything worked
+>   before reboot (user 0 = 171 packages, user 10 = 190; HOME=Fossify Launcher, SMS=Fossify Messages, DIALER=Fossify
+>   Phone, BROWSER=Brave, TTS=eSpeak NG, Settings opened fine). **On reboot the phone hit a system_server crash loop
+>   because `com.google.android.sdksandbox` is boot-critical** (`PackageManagerService` throws before the package
+>   service exists → `pm install-existing` can't run). **The phone needs a factory reset via Recovery** (wipes data);
+>   after that redo the safe lists — never `com.google.android.sdksandbox`, `com.android.devicelockcontroller`, or any
+>   RRO overlay. See [Never uninstall these](#️-never-uninstall-these). Logs: `results/debloat-purge-u0.tsv`, `-u10.tsv`.
 > - **Google Play Services is OUT (2026-12-23 19:55):** `com.google.android.gms` + `com.google.android.gsf` removed on both
 >   profiles (user 0 + user 10), along with Google Phone/Dialer, Google Messages, Google Contacts, Google Clock and
 >   Google SetupWizard — see [`lists/google-out.tsv`](lists/google-out.tsv) and
@@ -73,6 +83,11 @@ recovery — the only crash-buffer entries were the stock Bluetooth snoop-log bu
   bootloops. It is fine to leave it installed and disabled (that was the stock state); it has been removed from
   `lists/heavy.tsv`. Recovery if you already removed it: retry `adb shell pm install-existing --user 0 com.android.devicelockcontroller`
   in a loop while `system_server` is briefly alive, then reboot.
+- **`com.google.android.sdksandbox`** (SDK Sandbox, from the AdServices APEX). Removing it makes `PackageManagerService`
+  throw `There should exactly one sdk sandbox package; found 0: matches=[]` **inside its constructor** at boot, before
+  the `package` service registers — so `pm install-existing` cannot rescue it (ADB shell works, but `cmd: Can't find
+  service: package`). The only fix is a factory reset / ROM flash. Never uninstall it; `pm disable-user` on it is
+  reported to break boot the same way.
 - **System RRO overlays** — `com.google.android.overlay.*`, anything under `/product/overlay`, `/system/.../overlay`.
   Uninstalling one for the last user deletes `/data/resource-cache/<apk>@idmap`; zygote then aborts on the next app
   fork (`Failed open(...@idmap): No such file or directory`) until a reboot. `com.google.android.overlay.gmsconfig.asi`

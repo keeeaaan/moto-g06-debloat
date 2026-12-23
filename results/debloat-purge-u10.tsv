@@ -1,0 +1,27 @@
+# moto-g06-debloat log
+# date: 2026-12-23 20:19:28
+# device: moto g06 (lagos)
+# build: VVOB35.78-66
+# user: 10
+# list: lists/moto-google-purge.tsv
+# status	package	group	note
+REMOVED	ai.perplexity.app.android	bloatware	Perplexity — Play Store partner preload installed at first-boot setup (2025-12-03 14:30). User app in /data/app; not system bloat. Reinstall from Aurora/Play if ever wanted.
+SKIPPED	com.microsoft.copilot	bloatware	Microsoft Copilot — Play Store partner preload (2025-12-04 17:50).
+SKIPPED	com.linkedin.android	bloatware	LinkedIn — Play Store partner preload (2025-12-04 17:51).
+SKIPPED	com.adobe.scan.android	bloatware	Adobe Scan — Play Store partner preload (2025-12-03 14:31).
+REMOVED	com.google.android.configupdater	google	Google ConfigUpdater — background config updater with INTERNET + RECEIVE_BOOT_COMPLETED; inert without GMS.
+REMOVED	com.google.android.sdksandbox	google	Privacy Sandbox SDK Runtime (SdkSandboxGoogle, from the adservices APEX) — leftover ad-tech runtime, dormant.
+REMOVED	com.google.android.apps.wallpaper	google	Google Wallpapers — the only SET_WALLPAPER picker on the phone; removing it means Wallpaper & style has no picker until a FOSS alternative is installed (existing wallpaper is unaffected).
+REMOVED	com.google.android.tts	google	Google TTS / SpeechServicesByGoogle — INTERNET + CHANGE_NETWORK_STATE; replaced by eSpeak NG (com.reecedunn.espeak, installed from F-Droid) and tts_default_synth set to espeak on both users.
+REMOVED	com.google.android.setupwizard	google	Google Setup Wizard — ROM force-restores it every boot and it crashes once per boot since GSF is gone. Re-removed here; it will come back on next boot (Moto guard).
+REMOVED	com.ape.setupwizard	moto	MotoSetupWizard — INTERNET, READ_PRIVILEGED_PHONE_STATE, MANAGE_ACCOUNTS, ACCESS_CHECKIN, WRITE_SECURE_SETTINGS; dex strings taboola / family-app.sandclowd.com / www.baidu.com. Dormant after setup.
+REMOVED	com.ape.performances	moto	ApePerformances "Desempeño" privileged helper.
+REMOVED	com.ape.soundrecorder	moto	Moto Sound Recorder.
+REMOVED	com.ape.faceunlock	moto	Moto Face Unlock service (fingerprint unaffected; face unlock gone).
+REMOVED	com.motorola.motosecurecore	moto	Moto Secure Core backend (69 MB, MANAGE_USERS/QUERY_ALL_PACKAGES/WRITE_SECURE_SETTINGS/ACCESS_CHECKIN; AppLockPrefAnalytics).
+REMOVED	com.motorola.coresettingsext	moto	CoreSettingsExt — Moto settings backend (MANAGE_USERS, READ_PRIVILEGED_PHONE_STATE, Moto WRITE_SECURE_SETTINGS). Removed for a cleaner phone; restore with ./restore.sh -p com.motorola.coresettingsext if any Moto settings page misbehaves.
+REMOVED	com.ontim.coresettingsext	moto	MotoLegalSettings — Moto legal/settings content with INTERNET.
+REMOVED	com.ontim.gesture	moto	OntimGesture — Moto gestures (chop/flashlight etc.).
+REMOVED	com.ontim.dolby.dolbyui.ui	moto	Ontim Dolby UI app (the daxService audio engine com.dolby.daxservice stays for sound).
+REMOVED	com.motorola.launcher3	moto	Moto Launcher — the old HOME app; replaced by Fossify Launcher (org.fossify.home, F-Droid) set as HOME role on both users before removal.
+REMOVED	com.motorola.launcherconfig	moto	MotoLauncherConfig operator config for the Moto launcher.

@@ -19,7 +19,7 @@ or standalone utilities. The only ones with INTERNET:
 | `com.google.android.tts` (SpeechServicesByGoogle) | Google TTS + speech recognition | INTERNET, CHANGE_NETWORK_STATE, QUERY_ALL_PACKAGES | no | Dormant until TTS is used (Organic Maps voice guidance uses it). Replace with eSpeak NG to drop it. |
 | `com.google.android.apps.wallpaper` (GoogleWallpaper) | Google Wallpapers / "Wallpaper & style" | INTERNET, ACCESS_WIFI_STATE, WRITE_SECURE_SETTINGS, READ_DEVICE_CONFIG | no | Only `SET_WALLPAPER` picker installed; removing leaves no way to change wallpaper. |
 | `com.google.android.configupdater` (ConfigUpdater) | Google's background config updater (APN/carrier/captive-portal/feature configs) | INTERNET, RECEIVE_BOOT_COMPLETED | no | **Candidate cut** — inert without GMS; nothing on the phone depends on it for calls/SMS. |
-| `com.google.android.sdksandbox` (from `SdkSandboxGoogle` in the adservices APEX) | Privacy Sandbox **SDK Runtime** (hosts ad SDKs in isolation) | INTERNET, ACCESS_ADSERVICES_AD_ID, READ_BASIC_PHONE_STATE | no | Leftover ad-tech module inside the adservices APEX; dormant. Not removable as an APEX module; may be disable-able per user (untested). |
+| `com.google.android.sdksandbox` (from `SdkSandboxGoogle` in the adservices APEX) | Privacy Sandbox **SDK Runtime** (hosts ad SDKs in isolation) | INTERNET, ACCESS_ADSERVICES_AD_ID, READ_BASIC_PHONE_STATE | no | **DO NOT REMOVE — boot-critical.** PackageManagerService requires exactly one sdk sandbox package at boot; uninstalling it bootloops the phone before `pm` exists. |
 | `com.google.android.ext.services` | Mainline ExtServices (autofill, notification assistant) | INTERNET, ACCESS_NETWORK_STATE, QUERY_ALL_PACKAGES | **yes** — `android.ext.services.notification.Assistant` | OS module, not a user-data telemetry pipeline. Keep. |
 | `com.google.android.setupwizard` | Google Setup Wizard | INTERNET, READ_PRIVILEGED_PHONE_STATE, READ_WIFI_CREDENTIAL, MANAGE_ACCOUNTS, MODIFY_PHONE_STATE, LOCATION_HARDWARE, WRITE_SECURE_SETTINGS, RECEIVE_BOOT_COMPLETED… | no (crashes once per boot) | **Force-reset to installed+enabled by the Moto ROM every boot**; uninstall/disable/suspend are undone, `pm hide` refused. Crashes silently once per boot because GSF/gservices is gone. Harmless logcat noise. |
 | `com.google.android.webview` | Chromium WebView | INTERNET | loaded on demand | Browser engine, required by apps. |
@@ -91,7 +91,9 @@ works.
 3. `com.ape.setupwizard` (MotoSetupWizard) — uninstall per user (test that no Moto settings page needs it).
 4. `com.ontim.coresettingsext` (MotoLegalSettings) — uninstall per user (Settings legal pages may lose content).
 5. `com.google.android.tts` → only after installing **eSpeak NG** (F-Droid) and checking Organic Maps voice works.
-6. `com.google.android.sdksandbox` — try disable-user (APEX module; likely can't be removed).
+6. ~~`com.google.android.sdksandbox`~~ — **DO NOT TOUCH. Boot-critical.** Removing it makes PackageManagerService throw
+   `There should exactly one sdk sandbox package; found 0: matches=[]` before the package service registers; only a
+   factory reset fixes it (this happened on 2026-12-23 20:20).
 7. Launcher Branch SDK — no cut possible; block via DNS/VPN (`*.branch.io`, `app.link`).
 8. Third-party app hygiene — remove apps you don't need (TikTok/Reddit/LinkedIn etc. carry AppsFlyer/Facebook
    trackers); use RethinkDNS to block tracker domains.
