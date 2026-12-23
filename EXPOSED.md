@@ -328,5 +328,6 @@ unzip -p <apk> 'classes*.dex' | strings -a | grep -aE \
 ```
 
 Applied with: `debloat.sh` (waves), `privacy.sh`, `gms_privacy.sh`. Undo with `restore.sh` / `gms_privacy.sh --revert`.
-See [`AUDIT.md`](AUDIT.md) for the raw audit, incident log and per-package reasoning, and the
-[`lists/`](lists) directory for every list with one reason per row.
+See [`AUDIT.md`](AUDIT.md) for the raw audit, incident log and per-package reasoning, the
+[`lists/`](lists) directory for every list with one reason per row, and [`MICROG.md`](MICROG.md) for the plan to
+replace Play Services itself with microG (blocked on a Linux PC + bootloader unlock/wipe on this locked unit).
