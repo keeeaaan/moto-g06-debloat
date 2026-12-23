@@ -139,6 +139,34 @@ The Debian VM (`<vm-host>`, <VM-IP>, Proxmox, QEMU xHCI + "Use USB Port" passthr
   (it has no sign-up).
 - microG does **not** restore Google Discover/At a Glance weather or Play Integrity–locked apps; Snapchat is hit-and-miss.
 
+## DONE (2026-12-23 ~23:00–23:35) — unlocked, GSI flashed, rooted, microG live
+
+**Everything below succeeded on the Proxmox host (`root@<HOST-IP>`, the Mac Pro's own Debian kernel, real USB — NOT the VM):**
+- **Unlock:** `tanuki.sh` ran from the Proxmox host (phone plugged straight into the Mac Pro). `fastboot getvar unlocked` = `yes`,
+  kaeru banner on FastBoot screen. (VM/QEMU passthrough never worked — see attempt log above; the host kernel does the MTK
+  preloader/BROM handshake instantly.)
+- **GSI:** TrebleDroid AOSP 16 vanilla (`aosp-arm64-ab-vanilla-16.0-20250625.img`) flashed to `system_b` in fastbootd
+  (`current-slot: b`), `fastboot -w`, reboot. Build `treble_arm64_bvN-userdebug 16 BP2A.250605.031.A3 250625`; survives multiple
+  reboots; ~240 packages. Stock kernel/vendor untouched: `6.6.56-android15-8-g6b912334b83f` (build 78-66, slot b).
+- **Root:** KernelSU Next v3.4.2 (KMI android15-6.6). Patched `init_boot.img` from VVOB35.78-71-9 dump
+  (gitlab.com/Android-Dumps/motorola/lagos, same kernel 6.6.56; exact 78-66 init_boot not public — 71-9 patched fine).
+  **kaeru blocks `fastboot flash init_boot_b` ("unknown reason")** and fastbootd can't see it — used the kit's
+  `flash_initboot.sh` on the host (Penumbra/BROM dance, `/tmp/stock158/init_boot.img` → patched image; it also rewrites
+  lk_a/lk_b kaeru, misc, preloader from dumps). Ramdisk sha: `/root/moto-work/ksu_patched.img` (copy in VM `~/moto-backup/`).
+  KSU shows "Working · LKM (GKI2)". `su` for adb shell needed **Settings → ADB Root** toggled once; after that
+  `adb shell su -c ...` works and `/system/bin/su` exists.
+- **Mountify v2.0.4** installed as metamodule (`ksud module install`); `/data/adb/metamodule -> /data/adb/modules/mountify`.
+  Note: backslashxx/mountify GitHub is 404 now; zip fetched from mirror `zguation-projects.github.io/ZG-R/modules/mountify/v2.0.4_204.zip`.
+- **microG no-sigspoof v1.23** (`microG-nosigspoof-systemless.zip` from the VM) installed with `ksud module install`, rebooted,
+  then `cd /data/adb/modules/microg_no_sigspoof && sh action.sh` (all permissions granted). GmsCore/Phonesky/GSF now run as
+  system apps (`/system/product/priv-app/*MG`, versions 0.3.15.250932 / 0.3.15.40226).
+- **Swap:** guide's `modules/swap_4gb` installed to `/data/adb/modules/swap_4gb` — 4 GiB `/data/swapfile` became active at boot
+  (alongside existing 2 GiB zram0). Total ~7.6–9.6 GB.
+- **Wallpapers restored:** 12 Pixel 10 JPGs back in `/sdcard/Pictures/Pixel10Wallpapers`.
+- **Not yet done:** FOSS apps reinstall (Lawnchair 16, Brave, Fossify suite, HeliBoard, F-Droid, Aurora, Organic Maps,
+  + Pixel Launcher Enhanced (APKs not downloaded yet), swap module re-verify after next boot, real-device tests
+  (calls/SMS, mic-after-call, camera, fingerprint, BT, Wi-Fi, push), docs/AGENTS update.
+
 ## Rollback
 
 Keep the stock firmware files for the phone's exact build. If the GSI/root setup misbehaves: flash back stock
