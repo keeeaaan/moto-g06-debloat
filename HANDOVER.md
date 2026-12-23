@@ -97,6 +97,7 @@ The Debian VM (`<vm-host>`, <VM-IP>, Proxmox, QEMU xHCI + "Use USB Port" passthr
 - This matches the known VM limitation (VirtualBox ticket #21819): the MTK preloader only waits a short time for the
   handshake and QEMU/USB passthrough attaches the device to the guest too late → preloader times out, no reply.
   It is **not** the cable and not the tanuki version. No data was written (preloader dump never ran).
+- Also tried: **mtkclient** (`~/mtk/bin/mtk`, built from bkerler/mtkclient) waiting on the port → `Port - Handshake failed after retries` (same no-echo). Tried all-three-button (Power+VolUp+VolDown) combo → still only `0e8d:2000` for ~2.2 s then off/meta mode; Vol Up+Vol Down → 0e8d:2000 then boot. No `0e8d:0003` BROM reachable by button combos on this locked unit.
 - **Conclusion: run tanuki on native Linux hardware** (live USB booted on a physical PC, or a Raspberry Pi/old laptop
   with USB-A→USB-C data cable), not inside this VM. Everything needed is already downloaded on the VM
   (`~/moto-g06-mod/tools/tanuki-lagos`, `~/moto-files/` GSI/KernelSU/microG zips, `~/moto-backup/` phone backup) —
