@@ -18,11 +18,14 @@ full LineageOS-GSI / microG switch once a Linux machine is available.
 >   **google-audit** (Carrier Services — others were not installed), **google-out 6** (GMS, GSF, Google Dialer,
 >   Messages, Contacts, Clock; `setupwizard` refused by the guard and left installed). `privacy.sh --apply` → all five
 >   keys 0; screen timeout = 2147483647 (no auto-lock).
-> - **UI / Pixel-like look (21:00, reboot-verified):** **Lawnchair 15.0.0-beta3.0** is the HOME app (Pixel-style
->   launcher; Fossify Home kept as fallback), **Lawnicons 2.19.0** installed for themed icons, **Breezy Weather 6.2.3**
->   installed, round icon-shape overlay enabled (`cmd overlay enable --user 0 com.android.theme.icon.round`), battery
->   percentage in the status bar, gesture navigation. To finish: long-press home → Home settings → set icon pack to
->   Lawnicons / enable themed icons, grid 5x5, At a Glance; add the Breezy Weather widget; Wallpaper & style for wallpaper.
+> - **UI / Pixel-like look (21:07, reboot-verified):** **Lawnchair 16.0.0-beta1.0** (Material 3 Expressive, based on
+>   Android 16 Launcher3) is HOME — configured: **Themed icons = Home screen & app drawer**, **themed icon pack =
+>   Lawnicons 2.19.0**, **Enforce themed icons ON** (all icons monochrome teal from wallpaper), **grid 5x5**, **5 dock
+>   icons** (Fossify Phone, Fossify Messages, Brave, Fossify Gallery, Fossify Contacts), **At a Glance ON** (Onboarding
+>   off; Battery/Flashlight/Date/Time; provider Lawnchair — weather & Discover need Google app, so not 1:1 there),
+>   notification-listener access granted (notification dots), **Breezy Weather 6.2.3** installed as weather widget,
+>   round icon-shape overlay, battery % in status bar, gesture nav, Brave search bar. Lock screen is stock Moto (needs a
+>   SystemUI overlay/ROM for full Pixel lock-screen parity; LineageOS-GSI later). Fossify Home kept as backup launcher.
 > - **Verified final state (21:00):** user 0 = **195 packages**, 18 third-party, **zero GMS/GSF processes**;
 >   `logcat -b crash` has only the one silent `com.google.android.setupwizard` boot crash (ROM force-restores it;
 >   harmless). Bluetooth ON, no BT crash.

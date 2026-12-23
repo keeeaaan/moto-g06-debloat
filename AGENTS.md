@@ -19,10 +19,16 @@ Read this **before touching the phone or any list**. These rules exist because t
     (Carrier Services; the other 4 were not installed), google-out 6 (GMS, GSF, Google Dialer/Messages/Contacts/Clock;
     `setupwizard` REFUSED by guard).
   - `privacy.sh --apply` → all five keys 0; `screen_off_timeout=2147483647`.
-  - UI (2026-12-23 21:00, reboot-verified): **Lawnchair 15.0.0-beta3.0** (`app.lawnchair`) = HOME role (Pixel-style
-    launcher), **Lawnicons 2.19.0** icon pack installed, **Breezy Weather 6.2.3** installed, system icon shape overlay
-    `com.android.theme.icon.round` enabled (`cmd overlay enable --user 0 …`), `status_bar_show_battery_percent=1`,
-    gesture nav (`navigation_mode=2`). Fossify Home stays installed as fallback.
+  - UI (2026-12-23 21:00–21:07, reboot-verified): **Lawnchair 16.0.0-beta1.0** (`app.lawnchair`, upgraded from 15
+    beta3) = HOME role, Pixel/Material-3-Expressive config done via Lawnchair settings UI (`PreferenceActivity`
+    `app.lawnchair/.ui.preferences.PreferenceActivity`): Themed icons = **Home screen & app drawer**, Themed icon pack =
+    **Lawnicons 2.19.0**, Enforce themed icons ON; Home screen grid **5x5**, dock icons **5** (dock: Fossify Phone,
+    Fossify Messages, Brave, Fossify Gallery, Fossify Contacts), **At a Glance ON** (Onboarding OFF; Battery/Flashlight/
+    Date/Time; provider Lawnchair — no weather/Discover without Google app), notification-listener access granted to
+    Lawnchair (`enabled_notification_listeners` includes `app.lawnchair/com.android.launcher3.notification.NotificationListener`),
+    system icon shape overlay `com.android.theme.icon.round` enabled, `status_bar_show_battery_percent=1`, gesture nav
+    (`navigation_mode=2`). **Breezy Weather 6.2.3** installed as weather app/widget; Fossify Home stays as fallback.
+    Screen is locked after reboot (PIN) — unlocking is user-side; home config already verified via `topResumedActivity`.
   - Final verified state (21:00): **user 0 = 195 packages**, 18 third-party, **zero GMS/GSF processes**,
     `logcat -b crash` = only the one silent `com.google.android.setupwizard` boot crash (ROM force-restores it;
     harmless). Bluetooth ON and no BT crash (HCI snoop log default after reset is fine; keep it Disabled).
