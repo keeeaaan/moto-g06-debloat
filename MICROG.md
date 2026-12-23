@@ -91,12 +91,19 @@ Community guides exist and have been followed on this exact model (sources at th
   `com.android.providers.contacts` (untouched).
 - Phone booted **twice** without GMS/GSF with Bluetooth ON, HeliBoard, screen auto-lock off, launcher up and zero
   GMS processes.
-- **SetupWizard quirk:** Motorola/MTK force-restores `com.google.android.setupwizard` on every boot even after
-  `pm uninstall -k --user 0` + `pm disable-user`; because GSF is gone its `PairingBootReceiver` then crashes once at
-  boot (`SecurityException: Failed to find provider com.google.android.gsf.gservices`). Shell cannot disable the
-  receiver component. `pm suspend --user 0/10 com.google.android.setupwizard` was set at 20:00 (suspended=true) and the
-  phone was rebooted; it had not reappeared on USB when this was written (the same USB-hub drop seen earlier —
-  re-plug / power-cycle if needed). To undo the suspension: `pm unsuspend --user 0 com.google.android.setupwizard`.
+- **SetupWizard quirk (verified after reboot #4 at 20:12):** Motorola/MTK force-restores/re-enables
+  `com.google.android.setupwizard` on every boot (`installed=true enabled=0`) — `pm uninstall -k --user 0`,
+  `pm disable-user` (installed or not) and `pm suspend` are all reset at boot; `pm hide` is refused and shell cannot
+  disable its `PairingBootReceiver` component. Because GSF is gone that receiver crashes **once per boot** in the
+  background (`SecurityException: Failed to find provider com.google.android.gsf.gservices`) — silent, no dialog or
+  notification, phone boots normally in ~20 s; it is the only crash-buffer entry. Left as-is until microG/GSI; the
+  alternative is re-installing `com.google.android.gsf` only, which is not worth putting a Google framework back for.
+  (Also confirmed: the earlier USB disappearance for ~7–10 min after reboot is a USB-hub re-enumeration quirk of the
+  monitor hub — the phone booted fine on its own each time.)
+- **Post-reboot verification (20:12):** `boot_completed=1`; counts u0 = **189**, u10 = **205** (188/204 excluding the
+  ROM-restored SetupWizard); roles persist (SMS=Fossify Messages, DIALER=Fossify Phone, BROWSER=Brave); Bluetooth ON;
+  HeliBoard default; screen timeout max; zero `gms`/`gsf`/`vending`/`setupwizard` processes; crash buffer = 1 silent
+  SetupWizard boot crash (see quirk above); everything else clean.
 - **Not removed on purpose:** mainline/OS Google-signed modules (`com.google.android.ext.services`,
   `permissioncontroller`, `providers.media.module`, `networkstack*`, `captiveportallogin`, `cellbroadcast*`,
   `sdksandbox`, `appsearch`, overlays, `mainline.telemetry`), plus Google TTS (Organic Maps voice guidance) and

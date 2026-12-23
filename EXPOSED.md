@@ -162,8 +162,10 @@ runtime without a UI, the thing you cannot opt out of because there is no toggle
   (Pixel customization), Print recommendations, etc. Full list with reasons: [`lists/heavy.tsv`](lists/heavy.tsv)
   and [`lists/deep.tsv`](lists/deep.tsv).
 - **Wave 4 (2026-12-23):** Find My Device, Google Home, Google One, Wallet (no NFC), Carrier Services.
-- **GMS/GSF permissions:** 23 dangerous runtime permissions revoked per profile (see §1.2). Remaining: location
-  (fine/coarse/background), phone state, accounts, activity recognition, Bluetooth connect.
+- **GMS/GSF permissions:** 23 dangerous runtime permissions revoked per profile (see §1.2); then **GMS + GSF were
+  uninstalled entirely on both profiles on 2026-12-23 19:55** together with Google Phone/Messages/Contacts/Clock
+  (Fossify Phone/Messages/Contacts/Clock + Brave are now the defaults). microG replacement is planned for 2026-12-24
+  — see [`MICROG.md`](MICROG.md).
 - **ROM-level data use:** `com.google.android.gms` went from 3 processes / ~733 MB to 2–3 processes / ~640 MB; the
   `com.motorola.ccc.ota` updater (~139 MB), Play Store (~290 MB) and Gboard (~252 MB) are gone.
 - **Google Photos is gone**; **Fossify Gallery 1.14.3** (F-Droid, signed, sha256
