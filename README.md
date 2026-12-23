@@ -42,7 +42,9 @@ not installed there). Brave (`com.brave.browser`) is now the default browser on 
 role holder) and **Fossify Gallery 1.14.3** (F-Droid, sha256 `2d330eda61579d2ae499bc2accab6e4d6bb77de96d2877ff90e481fac96e1b76`)
 is installed as the gallery. Screen auto-lock is disabled (`screen_off_timeout=2147483647`). `pm list packages -d --user 0`
 shows only protected `com.motorola.paks` and `com.android.devicelockcontroller` (installed + OEM-disabled, which is
-the safe state). `com.ontim.sidebar` is gone after the reboot. No crashes in `logcat -b crash` since recovery.
+the safe state). `com.ontim.sidebar` is gone after the reboot. No removed-package crashes in `logcat -b crash` since
+recovery — the only crash-buffer entries are the stock Bluetooth stack aborting when enabled (see
+[Known issues](#known-issues-from-testing)).
 
 ## ⚠️ Never uninstall these
 
@@ -186,7 +188,8 @@ the missing Device Lock Controller package (`com.android.devicelockcontroller`).
 ADB (`pm install-existing`), then the phone dropped off USB right afterwards and stayed invisible for ~7 minutes.
 It came back on its own, unlocked: `sys.boot_completed=1`, user 0 = 190 packages, no new crash entries. Wave 4 and
 the GMS revokes were then applied and verified (185 / 202 packages; GMS processes respawned; Settings launched and
-the launcher resumed; 0 crashes since 19:20). If another removed package ever blocks a boot stage, retry
+the launcher resumed; no removed-package crashes since 19:20 — the crash buffer only shows the stock Bluetooth
+snoop-log bug from 19:25–19:28, see [Known issues](#known-issues-from-testing)). If another removed package ever blocks a boot stage, retry
 `adb shell pm install-existing --user 0 <pkg>` in a loop while `system_server` is briefly alive. Full timeline:
 [`AUDIT.md`](AUDIT.md) §Incident.
 
@@ -319,6 +322,18 @@ Restoring uses `pm install-existing --user N <pkg>` then `pm enable --user N <pk
 ./privacy.sh --revert   # stock values
 ./privacy.sh --show
 ```
+
+## Known issues from testing
+
+- **Bluetooth crash-loop when Bluetooth is switched on (stock ROM bug, not caused by the debloat).** Between
+  19:25 and 19:28 on 2026-12-23 the user turned Bluetooth on and `com.android.bluetooth` aborted **38 times** in
+  2 minutes: `snoop_logger.cc:585 OpenNextSnoopLogFile: Unable to open snoop log at
+  "/data/misc/bluetooth/logs/btsnoop_hci.log.filtered", error: "Permission denied"` (SIGABRT; adapter goes OFF).
+  Nothing in the debloat touches `/data/misc/bluetooth` or the Bluetooth permissions, and Bluetooth was OFF at the
+  audit. The HCI snoop logger is active in "filtered" mode on this build and the BT user cannot write its log file.
+  Things to try when near the phone: Developer options → **Enable Bluetooth HCI snoop log** → Disabled (if it is
+  not already), reboot with Bluetooth off, or under root remove `/data/misc/bluetooth/logs/btsnoop_hci.log.filtered`
+  / fix ownership. Meanwhile leave Bluetooth off. Re-check `adb logcat -b crash | grep -i snoop` after toggling.
 
 ## Moto G06 notes from testing
 

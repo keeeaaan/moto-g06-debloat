@@ -264,7 +264,10 @@ ADB-persistent privacy keys are managed by [`privacy.sh`](privacy.sh): `--apply`
 - **Default IME:** `helium314.keyboard/.latin.LatinIME` (HeliBoard 4.2, F-Droid, **no INTERNET permission**).
 - **Default browser (user 0):** `com.brave.browser` (role holder).
 - **Gallery:** `org.fossify.gallery` 1.14.3 installed (user 0 + user 10).
-- **`logcat -b crash`:** 0 entries since the 19:20 recovery.
+- **`logcat -b crash`:** no entries from any removed package or GMS/GSF since the 19:20 recovery. The only entries are
+a **stock Bluetooth bug**: with Bluetooth switched on at 19:25–19:28, `com.android.bluetooth` aborted 38 times because
+its HCI snoop logger could not open `/data/misc/bluetooth/logs/btsnoop_hci.log.filtered` (`Permission denied`).
+Bluetooth is off again; nothing in the debloat touches that directory (details in README → Known issues).
 - **Installed but still worth knowing about:** Moto Launcher (Branch SDK), `paks.notification` (protected,
   Firebase), `motosecurecore`, `coresettingsext`, Google Wallpapers/TTS/SetupWizard/ExtServices, the Play Services
   stack (location/phone-state/accounts/activity-recognition permissions still on), and 100+ stock `android.*` /
@@ -293,6 +296,9 @@ ADB-persistent privacy keys are managed by [`privacy.sh`](privacy.sh): `--apply`
 - "What Google *could* do with these permissions" is not the same as proof they did it. The AppOps timestamps
   show what was last used at the moment of the dump (e.g. `READ_CONTACTS` 31 minutes earlier, SMS/call-log months
   earlier); no live traffic capture was possible because Airplane mode was on while the audit ran.
+- Separately from the debloat, this ROM's Bluetooth stack crash-loops when Bluetooth is enabled (HCI snoop log
+  permission denied, 38 aborts in 2 minutes on 2026-12-23 19:25–19:28). That is not caused by anything in this repo;
+  see README → Known issues for what to try.
 - While applying the audit I hit two real firmware landmines (`com.android.devicelockcontroller` is required by
   `system_server` at boot; uninstalling the RRO overlay `com.google.android.overlay.gmsconfig.asi` breaks zygote's
   idmap). Both were fixed and are documented in [`AUDIT.md`](AUDIT.md) §Incident and the README's
