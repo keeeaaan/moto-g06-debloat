@@ -83,6 +83,25 @@ adb shell 'pm list packages --user 0' > ~/moto-backup/packages-before-unlock.txt
 # also pull DCIM/Documents/Download if anything matters; note any 2FA/accounts set up on the phone
 ```
 
+## VM attempt log (2026-12-23 ~21:40–22:10) — QEMU USB passthrough cannot do the preloader handshake
+
+The Debian VM (`<vm-host>`, <VM-IP>, Proxmox, QEMU xHCI + "Use USB Port" passthrough) was tried and
+**could not get past the MTK preloader handshake**:
+- Phone is visible to the VM (`22b8:2e81` Android, `22b8:2e80` fastboot, `22b8:2046` charging) — ADB/fastboot work.
+- During every attempt to reach the exploit port, the guest briefly sees `0e8d:2000 MediaTek Inc. MT65xx Preloader`
+  for only ~3.7–4.3 s (`dmesg`), then it disconnects and the phone boots (Hello Moto / fastboot / charging screen).
+- Antumbra (1.0.0 from the guide repo, and upstream 1.1.0 + 2.0.0) opens the port and starts the handshake, but gets
+  **no echo** (`Handshake failed after 5 attempts` / `Bulk read failed: NoDevice` / `Timeout` / serial `I/O error`).
+- Tried: both old + new `antumbra`, `libusb` / `usb` / `serial` (/dev/ttyACM0) backends, unloading/blacklisting
+  `cdc_acm`, two different USB-C cables, triggering `adb reboot edl`, holding Vol Down, holding Vol Up+Vol Down.
+- This matches the known VM limitation (VirtualBox ticket #21819): the MTK preloader only waits a short time for the
+  handshake and QEMU/USB passthrough attaches the device to the guest too late → preloader times out, no reply.
+  It is **not** the cable and not the tanuki version. No data was written (preloader dump never ran).
+- **Conclusion: run tanuki on native Linux hardware** (live USB booted on a physical PC, or a Raspberry Pi/old laptop
+  with USB-A→USB-C data cable), not inside this VM. Everything needed is already downloaded on the VM
+  (`~/moto-g06-mod/tools/tanuki-lagos`, `~/moto-files/` GSI/KernelSU/microG zips, `~/moto-backup/` phone backup) —
+  copy them to the live Linux and run `sudo ./tanuki.sh` with the powered-off phone.
+
 ## Step 1 — unlock (kaeru / tanuki)
 
 - Get **`tanuki-lagos`** from the XDA thread (official attachment only):
