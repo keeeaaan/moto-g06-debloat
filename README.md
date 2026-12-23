@@ -24,6 +24,11 @@ No root. No custom ROM. No wiping. Just `pm uninstall --user 0` with a per-packa
 >   profile with [`gms_privacy.sh`](gms_privacy.sh) (SMS, call log, contacts, camera, mic, media, nearby Wi-Fi/BLE,
 >   body sensors, UWB, notifications, calendar — only location, `READ_PHONE_STATE`, `GET_ACCOUNTS`,
 >   `ACTIVITY_RECOGNITION`, `BLUETOOTH_CONNECT` remain granted).
+> - **Prep for the microG switch (2026-12-23 evening):** FOSS replacements pre-installed on both profiles alongside
+>   the Google defaults — Fossify Phone/Contacts/Messages/Calendar/Clock/Calculator/Notes/Gallery + Organic Maps
+>   (8 new apps; counts now user 0 = **195**, user 10 = **211**); Play Services "Opt out of Ads Personalisation" switch
+>   turned ON via the GMS Ads settings activity. Plan for tomorrow (needs Linux PC/live USB, wipes phone):
+>   [`MICROG.md`](MICROG.md). Defaults are still Google Dialer/Messages/Contacts/Clock until we flip them.
 > - **Two boot landmines were found the hard way** (see [Safety](#️-never-uninstall-these) and
 >   [Incident](#incident--resolution)): `com.android.devicelockcontroller` is required by `system_server` at boot,
 >   and uninstalling the RRO overlay `com.google.android.overlay.gmsconfig.asi` breaks zygote app launches. Both were

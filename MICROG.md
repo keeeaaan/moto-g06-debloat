@@ -1,8 +1,9 @@
 # Replacing Google Play Services with microG — the plan for this Moto G06 (`lagos`)
 
-Status: **parked until a Linux PC / live-USB boot is available.** Everything below is the researched route
-for the exact phone (Moto G06 2025, `lagos`, Android 15, build `VVOB35.78-66`). No root, no unlock was attempted
-on this unit yet; the phone is currently debloated + GMS-permission-hardened stock.
+Status: **planned for tomorrow, 2026-12-24** — parked until a Linux PC / live-USB boot is available (there is no
+Linux machine at home right now). Everything below is the researched route for the exact phone (Moto G06 2025,
+`lagos`, Android 15, build `VVOB35.78-66`). No root, no unlock attempted yet; the phone is currently debloated +
+GMS-permission-hardened stock, with FOSS replacements pre-installed (see "Done now" below).
 
 ## Why it can't be done on locked stock Android (no APK will do it)
 
@@ -51,6 +52,53 @@ Community guides exist and have been followed on this exact model (sources at th
      can log in, notifications unreliable); banking/DRM apps needing Play Integrity may still refuse. microG is a
      partial reimplementation, not a full clone; it also still talks to Google for FCM registration, just far less
      than GMS.
+
+## Plan for tomorrow (2026-12-24)
+
+1. **Backup first — the unlock wipes the phone.** Photos/videos (Fossify Gallery + DCIM/Pictures), documents/downloads,
+   WhatsApp/Snapchat chats (export/chat backup), 2FA authenticator seeds/recovery codes, contacts, SMS/call logs if
+   wanted, and a written list of installed apps + logins. Note anything on the dormant "Personal" profile (user 10 —
+   Brave/WhatsApp/VPN etc. live there) — a factory reset wipes both profiles.
+2. **Linux live USB.** Any x86 PC + a USB stick booting Ubuntu/Fedora live (nothing installed to its disk).
+   Download `tanuki-lagos` (XDA thread in Sources) and verify it's the genuine attachment; copy to the live session.
+3. **Unlock** with `sudo ./tanuki.sh` (phone powered off, then plugged in; Enter twice). Success = kaeru logo →
+   fastboot. **Do not touch the preloader partition.** Get the exact stock firmware for `VVOB35.78-66` (or the
+   matching firmware channel) downloaded in advance for `init_boot.img` / recovery.
+4. **Root + microG (pick one on the day):**
+   - *Stock + KernelSU Next* (keeps Moto camera/telephony/Dolby): push `init_boot.img` from the exact firmware to the
+     phone, patch in KernelSU app, `fastboot flash init_boot`, boot, then install a microG-no-sigspoof module
+     (Catfish) + microG Services/Companion.
+   - *GSI* (HenSeries/moto-g06-crdroid guide): TrebleDroid AOSP 16 GSI + KernelSU Next + microG as system app
+     (no sig spoofing needed). Caveats: mic can break after SIM calls until reboot; camera/telephony GSI quirks.
+5. **microG setup:** microG Services (`com.google.android.gms`) + Companion; enable Google device registration and
+   Cloud Messaging, allow background, battery unrestricted, reboot, open WhatsApp/Reddit/etc. once so they register;
+   check push with screen off. `mtalk.google.com` must be reachable. Snapchat may still refuse; keep a fallback plan
+   (it can be reinstalled but may not log in without GMS/Play Integrity).
+6. **Restore** data/apps from backup; reinstall HeliBoard, Brave, Fossify apps, Aurora/F-Droid; verify calls, SMS,
+   camera, mic, notifications, Bluetooth (remember Developer options → Enable Bluetooth HCI snoop log stays Disabled).
+7. **Rollback plan:** stock firmware flash via fastboot/Penumbra if the phone won't boot; keep backups and firmware
+   files on the Linux USB/Mac.
+
+## Done now (2026-12-23 evening) — ready for tomorrow
+
+- **FOSS replacements pre-installed** on both profiles (installed alongside Google apps, defaults NOT switched yet;
+  Google Dialer/Messages/Contacts/Clock remain default until we flip them):
+  - `org.fossify.phone` 1.11.1 (Phone/Dialer)
+  - `org.fossify.contacts` 1.6.0
+  - `org.fossify.messages` 1.10.3 (SMS/MMS)
+  - `org.fossify.calendar` 1.12.2
+  - `org.fossify.clock` 1.6.0
+  - `org.fossify.math` 1.4.0 (Calculator)
+  - `org.fossify.notes` 1.7.0
+  - `org.fossify.gallery` 1.14.3 (already installed earlier)
+  - `app.organicmaps` 2026.12.02-5 (offline maps)
+  All from the official F-Droid repo (https://f-droid.org/repo/); installed via `adb install -r`.
+- **Opted out of Ads Personalisation** in Play Services: launched `com.google.android.gms/.adid.settings.AdsSettingsActivity`
+  and turned the "Opt out of Ads Personalisation" switch ON (confirmed `checked=true`); the advertising ID field is
+  blank. (Developer options → "Enable Bluetooth HCI snoop log" also left at Disabled from the Bluetooth fix.)
+- Current counts: user 0 = **195 packages** (187 + 8 FOSS apps), user 10 = **211** (203 + 8 FOSS apps).
+- Still on the manual UI list (ADB can't reach them without the Google app removed): "Usage & diagnostics" off; backup
+  confirmation; RCS off in Messages. Do them when convenient — or they disappear entirely once GMS is replaced.
 
 ## Requirements checklist (what we need before doing it)
 
