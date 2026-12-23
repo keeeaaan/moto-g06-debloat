@@ -19,7 +19,11 @@ Read this **before touching the phone or any list**. These rules exist because t
     (Carrier Services; the other 4 were not installed), google-out 6 (GMS, GSF, Google Dialer/Messages/Contacts/Clock;
     `setupwizard` REFUSED by guard).
   - `privacy.sh --apply` → all five keys 0; `screen_off_timeout=2147483647`.
-  - Final verified state: **user 0 = 192 packages**, 15 third-party (all FOSS/Brave), **zero GMS/GSF processes**,
+  - UI (2026-12-23 21:00, reboot-verified): **Lawnchair 15.0.0-beta3.0** (`app.lawnchair`) = HOME role (Pixel-style
+    launcher), **Lawnicons 2.19.0** icon pack installed, **Breezy Weather 6.2.3** installed, system icon shape overlay
+    `com.android.theme.icon.round` enabled (`cmd overlay enable --user 0 …`), `status_bar_show_battery_percent=1`,
+    gesture nav (`navigation_mode=2`). Fossify Home stays installed as fallback.
+  - Final verified state (21:00): **user 0 = 195 packages**, 18 third-party, **zero GMS/GSF processes**,
     `logcat -b crash` = only the one silent `com.google.android.setupwizard` boot crash (ROM force-restores it;
     harmless). Bluetooth ON and no BT crash (HCI snoop log default after reset is fine; keep it Disabled).
   - **Still installed on purpose (not yet re-removed):** `com.motorola.launcher3` (non-default HOME now; only a

@@ -18,7 +18,12 @@ full LineageOS-GSI / microG switch once a Linux machine is available.
 >   **google-audit** (Carrier Services — others were not installed), **google-out 6** (GMS, GSF, Google Dialer,
 >   Messages, Contacts, Clock; `setupwizard` refused by the guard and left installed). `privacy.sh --apply` → all five
 >   keys 0; screen timeout = 2147483647 (no auto-lock).
-> - **Verified final state:** user 0 = **192 packages**, 15 third-party (all FOSS/Brave), **zero GMS/GSF processes**;
+> - **UI / Pixel-like look (21:00, reboot-verified):** **Lawnchair 15.0.0-beta3.0** is the HOME app (Pixel-style
+>   launcher; Fossify Home kept as fallback), **Lawnicons 2.19.0** installed for themed icons, **Breezy Weather 6.2.3**
+>   installed, round icon-shape overlay enabled (`cmd overlay enable --user 0 com.android.theme.icon.round`), battery
+>   percentage in the status bar, gesture navigation. To finish: long-press home → Home settings → set icon pack to
+>   Lawnicons / enable themed icons, grid 5x5, At a Glance; add the Breezy Weather widget; Wallpaper & style for wallpaper.
+> - **Verified final state (21:00):** user 0 = **195 packages**, 18 third-party, **zero GMS/GSF processes**;
 >   `logcat -b crash` has only the one silent `com.google.android.setupwizard` boot crash (ROM force-restores it;
 >   harmless). Bluetooth ON, no BT crash.
 > - **Not re-removed on purpose:** `com.motorola.launcher3` (now non-default HOME backup) and the unverified Moto/Google
@@ -88,6 +93,7 @@ System/Moto purge rows only one-by-one with reboot verification.
 | 20:19 purge (pre-reboot) | 171 | 190 | 4 preloads + 16 Moto/Google leftovers; worked until reboot exposed `sdksandbox` |
 | **After 20:30 factory reset** | stock + FOSS | — | user 10 removed by reset; preload: Facebook only |
 | **20:51 post-reset rebuild** | **192** | — | 15 third-party apps; GMS/GSF/Google apps gone; all rebuild steps reboot-verified |
+| **21:00 UI pass** | **195** | — | +Lawnchair, Lawnicons, Breezy Weather; HOME=Lawnchair; round icon overlay; battery % |
 
 ### What the waves did (when applied on the reference unit)
 
