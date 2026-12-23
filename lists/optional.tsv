@@ -1,0 +1,16 @@
+com.ape.soundrecorder	moto	Sound Recorder app. Remove only if you never record audio.
+com.ape.personalize	moto	"Personalize" setup app. Already disabled on the reference unit.
+com.google.android.apps.wallpaper	google	Wallpapers picker. Removing it can break changing the wallpaper.
+com.google.android.tts	google	Text-to-speech engine. Needed by TalkBack, screen readers and some apps that read text aloud.
+com.google.android.apps.messaging	google	Google Messages (SMS/MMS/RCS). Only remove if you use another SMS app.
+com.google.android.dialer	google	Google Phone. Only remove if you use another dialer.
+com.google.android.contacts	google	Google Contacts.
+com.google.android.deskclock	google	Clock, alarms and timers.
+com.android.musicfx	aosp	Legacy audio effects. May affect equalizer behaviour in some players.
+com.android.htmlviewer	aosp	Renders local HTML files (help pages, licences in some apps).
+com.android.managedprovisioning	aosp	Work-profile / device-owner setup. Remove only if you never use a work profile.
+com.android.dynsystem	aosp	Dynamic System Updates (DSU). Only useful to developers testing GSIs.
+com.android.virtualmachine.res	aosp	Android 15 virtual-machine runtime resources. No known user-facing use on the G06.
+com.android.microdroid.empty_payload	aosp	Android 15 Microdroid empty payload. No known user-facing use on the G06.
+com.android.compos.payload	aosp	Android 15 CompOS payload. No known user-facing use on the G06.
+com.android.ons	aosp	Opportunistic Network Service (carrier/eSIM network selection). Keep for mobile-data reliability.

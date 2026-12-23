@@ -1,0 +1,72 @@
+REMOVED	com.inmobi.installer	 adware 	 InMobi app installer
+REMOVED	com.inmobi.weather	 adware 	 Weather (InMobi/OneLouder) - also feeds lock-screen/weather widget temp
+REMOVED	com.taboola.ody	 adware 	 Taboola lockscreen/news feed content
+REMOVED	com.aura.oobe.motorola	 ads 	 MotoApps / Aura out-of-box app suggestions
+REMOVED	com.dti.motorola	 ads 	 DT Ignite / Moto App Manager (silently installs partner apps)
+REMOVED	com.facebook.appmanager	 meta 	 Meta App Manager
+REMOVED	com.facebook.system	 meta 	 Meta App Installer
+REMOVED	com.facebook.services	 meta 	 Meta Services
+KEPT	com.motorola.paks	 promo 	 Motorola "Paks" promo bundles
+KEPT	com.motorola.paks.notification	 promo 	 Paks notifications
+REMOVED	com.motorola.demo	 moto 	 Retail demo mode
+REMOVED	com.motorola.motocare	 moto 	 MotoCare support/chat
+REMOVED	com.motorola.genie	 moto 	 Device Help / Moto Help
+REMOVED	com.motorola.motocit	 moto 	 CIT hardware diagnostics (dialer code)
+REMOVED	com.ontim.cit	 moto 	 ODM CIT diagnostics
+REMOVED	com.motorola.help	 moto 	 Moto Help (already disabled)
+REMOVED	com.motorola.gamemode	 moto 	 Moto Game Mode (already disabled)
+REMOVED	com.motorola.securityhub	 moto 	 Moto Security Hub (already disabled)
+REMOVED	com.motorola.motosignature.app	 moto 	 Moto Signature (already disabled)
+REMOVED	com.motorola.account	 moto 	 Moto Account
+REMOVED	com.motorola.installer	 moto 	 Moto app installer stub
+REMOVED	com.motorola.enterprise.service	 moto 	 Thinkshield enterprise service
+REMOVED	com.motorola.enterprise.adapter.service	 moto 	 Thinkshield enterprise adapter
+REMOVED	com.motorola.timeweatherwidget	 moto 	 Moto time/weather widget
+REMOVED	com.ontim.sidebar	 moto 	 Moto sidebar
+REMOVED	com.ontim.fmradio	 moto 	 FM Radio (needs wired headphones)
+REMOVED	com.lenovo.lsf.user	 telemetry 	 Lenovo Service Framework / feedback
+REMOVED	com.motorola.bach.modemstats	 telemetry 	 Modem stats telemetry
+REMOVED	com.motorola.wifi.motowifimetrics	 telemetry 	 Wi-Fi metrics telemetry
+REMOVED	com.motorola.android.providers.chromehomepage	 junk 	 Forces Chrome homepage
+REMOVED	com.android.providers.partnerbookmarks	 junk 	 Preloaded partner bookmarks
+NOT_PRESENT	com.android.autoinstalls.config.motorola.layout	 junk 	 Setup-time partner app installer config
+REMOVED	com.google.android.printservice.recommendation	 junk 	 Print service recommendations
+REMOVED	com.google.android.apps.customization.pixel	 junk 	 Pixel customization (useless on Moto)
+REMOVED	com.google.android.feedback	 junk 	 Google feedback
+REMOVED	com.google.android.onetimeinitializer	 junk 	 One-time init
+REMOVED	com.google.android.partnersetup	 junk 	 Partner setup
+REMOVED	com.google.android.apps.restore	 junk 	 "Restore your data" stub
+REMOVED	com.google.android.apps.setupwizard.searchselector	 junk 	 Setup wizard search selector
+REMOVED	com.google.android.apps.safetyhub	 google 	 Personal Safety
+REMOVED	com.google.android.apps.wellbeing	 google 	 Digital Wellbeing
+REMOVED	com.google.android.apps.turbo	 google 	 Device Health Services
+REMOVED	com.google.android.as	 google 	 Android System Intelligence
+REMOVED	com.google.android.as.oss	 google 	 Android System Intelligence (OSS)
+NOT_PRESENT	com.google.android.ambient.streaming	 google 	 Ambient streaming
+REMOVED	com.google.android.apps.carrier.carrierwifi	 google 	 Carrier Wi-Fi
+REMOVED	com.google.android.projection.gearhead	 google 	 Android Auto
+REMOVED	com.google.android.apps.bard	 google 	 Gemini app
+REMOVED	com.google.android.apps.docs	 google 	 Google Drive
+REMOVED	com.google.android.gm	 google 	 Gmail
+REMOVED	com.google.android.apps.maps	 google 	 Google Maps
+REMOVED	com.google.android.apps.photos	 google 	 Google Photos (ONLY gallery app installed)
+REMOVED	com.google.android.youtube	 google 	 YouTube
+REMOVED	com.google.android.apps.youtube.music	 google 	 YouTube Music (already disabled)
+REMOVED	com.google.android.videos	 google 	 Google TV / Play Movies (already disabled)
+REMOVED	com.google.android.apps.tachyon	 google 	 Google Meet (already disabled)
+REMOVED	com.google.android.gms.supervision	 google 	 GMS Supervision (already disabled)
+REMOVED	com.google.android.gms.location.history	 google 	 Location History
+REMOVED	com.google.android.apps.nbu.files	 google 	 Files by Google
+REMOVED	com.google.android.googlequicksearchbox	 google 	 Google app / Search / Assistant (breaks search widget)
+REMOVED	com.google.android.marvin.talkback	 a11y 	 TalkBack
+REMOVED	com.google.android.accessibility.switchaccess	 a11y 	 Switch Access
+REMOVED	com.android.chrome	 aosp 	 Chrome (Brave installed)
+REMOVED	com.android.egg	 aosp 	 Android easter egg
+REMOVED	com.android.dreams.basic	 aosp 	 Basic screensaver
+REMOVED	com.android.traceur	 aosp 	 System Tracing
+REMOVED	com.android.devicediagnostics	 aosp 	 Device diagnostics
+REMOVED	com.android.printspooler	 aosp 	 Print spooler
+REMOVED	com.android.bips	 aosp 	 Built-in print service
+REMOVED	com.android.DeviceAsWebcam	 aosp 	 USB webcam mode
+REMOVED	com.android.stk	 aosp 	 SIM Toolkit (already disabled)
+REMOVED	com.android.devicelockcontroller	 aosp 	 Device Lock Controller (already disabled)

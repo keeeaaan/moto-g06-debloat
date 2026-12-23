@@ -1,0 +1,5 @@
+# Runtime logs (contain device serial / package state)
+logs/
+# Local OS noise
+.DS_Store
+*.swp

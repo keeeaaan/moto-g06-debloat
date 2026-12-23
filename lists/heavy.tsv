@@ -1,0 +1,68 @@
+com.inmobi.installer	adware	InMobi app installer
+com.inmobi.weather	adware	Weather (InMobi/OneLouder) - also feeds lock-screen/weather widget temp
+com.taboola.ody	adware	Taboola lockscreen/news feed content
+com.aura.oobe.motorola	ads	MotoApps / Aura out-of-box app suggestions
+com.dti.motorola	ads	DT Ignite / Moto App Manager (silently installs partner apps)
+com.facebook.appmanager	meta	Meta App Manager
+com.facebook.system	meta	Meta App Installer
+com.facebook.services	meta	Meta Services
+com.motorola.demo	moto	Retail demo mode
+com.motorola.motocare	moto	MotoCare support/chat
+com.motorola.genie	moto	Device Help / Moto Help
+com.motorola.motocit	moto	CIT hardware diagnostics (dialer code)
+com.ontim.cit	moto	ODM CIT diagnostics
+com.motorola.help	moto	Moto Help (already disabled)
+com.motorola.gamemode	moto	Moto Game Mode (already disabled)
+com.motorola.securityhub	moto	Moto Security Hub (already disabled)
+com.motorola.motosignature.app	moto	Moto Signature (already disabled)
+com.motorola.account	moto	Moto Account
+com.motorola.installer	moto	Moto app installer stub
+com.motorola.enterprise.service	moto	Thinkshield enterprise service
+com.motorola.enterprise.adapter.service	moto	Thinkshield enterprise adapter
+com.motorola.timeweatherwidget	moto	Moto time/weather widget
+com.ontim.sidebar	moto	Moto sidebar
+com.ontim.fmradio	moto	FM Radio (needs wired headphones)
+com.lenovo.lsf.user	telemetry	Lenovo Service Framework / feedback
+com.motorola.bach.modemstats	telemetry	Modem stats telemetry
+com.motorola.wifi.motowifimetrics	telemetry	Wi-Fi metrics telemetry
+com.motorola.android.providers.chromehomepage	junk	Forces Chrome homepage
+com.android.providers.partnerbookmarks	junk	Preloaded partner bookmarks
+com.google.android.printservice.recommendation	junk	Print service recommendations
+com.google.android.apps.customization.pixel	junk	Pixel customization (useless on Moto)
+com.google.android.feedback	junk	Google feedback
+com.google.android.onetimeinitializer	junk	One-time init
+com.google.android.partnersetup	junk	Partner setup
+com.google.android.apps.restore	junk	"Restore your data" stub
+com.google.android.apps.setupwizard.searchselector	junk	Setup wizard search selector
+com.google.android.apps.safetyhub	google	Personal Safety
+com.google.android.apps.wellbeing	google	Digital Wellbeing
+com.google.android.apps.turbo	google	Device Health Services
+com.google.android.as	google	Android System Intelligence
+com.google.android.as.oss	google	Android System Intelligence (OSS)
+com.google.android.apps.carrier.carrierwifi	google	Carrier Wi-Fi
+com.google.android.projection.gearhead	google	Android Auto
+com.google.android.apps.bard	google	Gemini app
+com.google.android.apps.docs	google	Google Drive
+com.google.android.gm	google	Gmail
+com.google.android.apps.maps	google	Google Maps
+com.google.android.apps.photos	google	Google Photos (ONLY gallery app installed)
+com.google.android.youtube	google	YouTube
+com.google.android.apps.youtube.music	google	YouTube Music (already disabled)
+com.google.android.videos	google	Google TV / Play Movies (already disabled)
+com.google.android.apps.tachyon	google	Google Meet (already disabled)
+com.google.android.gms.supervision	google	GMS Supervision (already disabled)
+com.google.android.gms.location.history	google	Location History
+com.google.android.apps.nbu.files	google	Files by Google
+com.google.android.googlequicksearchbox	google	Google app / Search / Assistant (breaks search widget)
+com.google.android.marvin.talkback	a11y	TalkBack
+com.google.android.accessibility.switchaccess	a11y	Switch Access
+com.android.chrome	aosp	Chrome (Brave installed)
+com.android.egg	aosp	Android easter egg
+com.android.dreams.basic	aosp	Basic screensaver
+com.android.traceur	aosp	System Tracing
+com.android.devicediagnostics	aosp	Device diagnostics
+com.android.printspooler	aosp	Print spooler
+com.android.bips	aosp	Built-in print service
+com.android.DeviceAsWebcam	aosp	USB webcam mode
+com.android.stk	aosp	SIM Toolkit (already disabled)
+com.android.devicelockcontroller	aosp	Device Lock Controller (already disabled)
