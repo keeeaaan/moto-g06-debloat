@@ -65,4 +65,7 @@ com.android.printspooler	aosp	Print spooler
 com.android.bips	aosp	Built-in print service
 com.android.DeviceAsWebcam	aosp	USB webcam mode
 com.android.stk	aosp	SIM Toolkit (already disabled)
-com.android.devicelockcontroller	aosp	Device Lock Controller (already disabled)
+# DO NOT ADD com.android.devicelockcontroller (Device Lock Controller) HERE.
+# If it is uninstalled for every user, system_server throws
+# "Service with android.app.action.DEVICE_LOCK_CONTROLLER_SERVICE not found"
+# at boot, and the phone bootloops. Leave it installed (disabled is fine). See AUDIT.md.

@@ -1,0 +1,3 @@
+com.android.vending	google	Play Store. Two processes (~290 MB RSS on the reference G06). Not needed if you use Aurora Store + F-Droid. Breaks Play in-app purchases, Play Games sign-in and licence checks for some paid Play apps. Restore with ./restore.sh -p com.android.vending.
+com.motorola.ccc.ota	moto	Motorola OTA updater (~139 MB RSS, the last Motorola background process on user 0). Removes automatic OTA checks/notifications; reinstall temporarily when you want to check for an update, then remove again.
+com.google.android.inputmethod.latin	google	Gboard (~252 MB RSS). Only applied after HeliBoard was installed, enabled and selected as default_input_method on user 0. Do not run this list on a phone without another keyboard selected first.

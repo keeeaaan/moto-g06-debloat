@@ -18,13 +18,17 @@ Usage: ./privacy.sh [--apply | --revert | --show] [--serial ID]
               wifi_wakeup_enabled      = 0   (no location-based Wi-Fi auto-wake)
               wifi_scan_always_enabled = 0   (no background Wi-Fi scanning)
               ble_scan_always_enabled  = 0   (no background Bluetooth LE scanning)
-  --revert  Put the stock values back (1, 0, 0 on the reference G06)
+              auto_wifi                = 0   ("Turn on Wi-Fi automatically" helper key)
+              upload_apk_enable        = 0   (do not upload unknown APKs to Google for scanning)
+  --revert  Put the stock values back (1, 0, 0, 1, 1 on the reference G06)
   --show    Print current values
 
 On the reference G06 build, network_recommendations_enabled could be written
 but Play services immediately set it back to 1 (it is a GMS-controlled key),
-so the script only touches the three keys above. Usage & diagnostics, Ads ID,
-etc. are GMS settings and need the manual toggles listed in the README.
+so the script only touches the keys above. auto_wifi and upload_apk_enable were
+added after reading the 2026-12-23 audit dump (both were 1 on the reference
+unit) and have not been re-tested on the phone since. Usage & diagnostics,
+Ads ID, etc. are GMS settings and need the manual toggles listed in the README.
 EOF
 }
 
@@ -44,7 +48,7 @@ done
 
 resolve_device
 
-KEYS="wifi_wakeup_enabled wifi_scan_always_enabled ble_scan_always_enabled"
+KEYS="wifi_wakeup_enabled wifi_scan_always_enabled ble_scan_always_enabled auto_wifi upload_apk_enable"
 
 show_values() {
   local k v
@@ -65,11 +69,15 @@ if [ "$MODE" = "apply" ]; then
   adb_cmd shell settings put global wifi_wakeup_enabled 0 </dev/null
   adb_cmd shell settings put global wifi_scan_always_enabled 0 </dev/null
   adb_cmd shell settings put global ble_scan_always_enabled 0 </dev/null
+  adb_cmd shell settings put global auto_wifi 0 </dev/null
+  adb_cmd shell settings put global upload_apk_enable 0 </dev/null
 else
   printf 'Reverting to stock values (Wi-Fi wakeup on)...\n'
   adb_cmd shell settings put global wifi_wakeup_enabled 1 </dev/null
   adb_cmd shell settings put global wifi_scan_always_enabled 0 </dev/null
   adb_cmd shell settings put global ble_scan_always_enabled 0 </dev/null
+  adb_cmd shell settings put global auto_wifi 1 </dev/null
+  adb_cmd shell settings put global upload_apk_enable 1 </dev/null
 fi
 
 printf 'Current values:\n'

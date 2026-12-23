@@ -1,17 +1,58 @@
 # moto-g06-debloat
 
-Tested, reversible ADB debloat for the **Motorola Moto G06 (2025, codename `lagos`, Android 15)**.
+Tested, reversible ADB debloat + privacy audit for the **Motorola Moto G06 (2025, codename `lagos`, Android 15)**.
 No root. No custom ROM. No wiping. Just `pm uninstall --user 0` with a per-package log and a one-command undo.
 
-Two tested package lists, applied in waves on a real Moto G06:
+> **2026-12-23 update — read this first**
+> - New: [`AUDIT.md`](AUDIT.md) — what Google and Motorola actually left on the phone (Play Services' 283 privileged
+>   permissions, its SMS/call-log/camera/mic/location grants, tracker SDKs bundled in the remaining Google/Moto APKs,
+>   Branch SDK in Moto Launcher, protected Firebase-enabled Moto `paks.notification`, the persistent `ontim.sidebar`
+>   zombie, and more).
+> - New waves: Play Store, Moto OTA and Gboard removed on user 0 (`lists/aggressive.tsv`); the dormant second profile
+>   (user 10) debloated with heavy + deep + telemetry lists; Gboard replaced by **HeliBoard 4.2** (F-Droid, no INTERNET
+>   permission).
+> - **Two boot landmines were found the hard way** (see [Safety](#-never-uninstall-these) and
+>   [Incident](#incident--current-status)): `com.android.devicelockcontroller` is required by `system_server` at boot,
+>   and uninstalling the RRO overlay `com.google.android.overlay.gmsconfig.asi` breaks zygote app launches. Both were
+>   restored; the lists have been fixed.
+> - **The phone dropped off USB during the recovery reboot and is currently unreachable**, so the final state and the
+>   pending Google cuts are unverified. Details and next steps are in [Incident](#incident--current-status).
 
-| List | Packages | What it is |
+| List | Rows | What it is |
 |---|---:|---|
-| [`lists/heavy.tsv`](lists/heavy.tsv) | 68 | Main debloat: ads/promo, Meta, Moto extras, Google apps, AOSP extras, telemetry |
-| [`lists/deep.tsv`](lists/deep.tsv) | 11 | Second wave: idle Google/AOSP extras and an already-disabled Moto helper |
+| [`lists/heavy.tsv`](lists/heavy.tsv) | 67 | Wave 1: ads/promo, Meta, Moto extras, Google apps, AOSP extras, telemetry |
+| [`lists/deep.tsv`](lists/deep.tsv) | 11 | Wave 2: idle Google/AOSP extras and an already-disabled Moto helper |
+| [`lists/aggressive.tsv`](lists/aggressive.tsv) | 3 | Wave 3 (user 0): Play Store, Motorola OTA, Gboard (after HeliBoard is selected) |
+| [`lists/sneaky.tsv`](lists/sneaky.tsv) | 12 | Telemetry/ad-tech stack that was already uninstalled on user 0; now also removed from user 10 |
+| [`lists/audit-removals-pending.tsv`](lists/audit-removals-pending.tsv) | 5 | Find My Device, Google Home, Google One, Wallet (no NFC), Carrier Services — **NOT applied yet** |
+| [`lists/optional.tsv`](lists/optional.tsv) | 10 | Other candidates with trade-offs — read each reason first |
 
-**Result on the reference G06: user 0 went from 269 → 190 packages (79 removed)**, phone still boots clean
-with calls, SMS, camera, keyboard, launcher, Play Services and OTA intact.
+**Verified counts before the incident (19:00):** user 0 went from **269 → 188** packages (79 removed in waves 1–2,
+3 more in wave 3, + HeliBoard added); user 10 went **292 → 201** (92 removed, + HeliBoard). After restoring the two
+boot-critical packages, user 0 is expected to be at **190** on next boot. Only `com.motorola.paks` is in
+`pm list packages -d --user 0`.
+
+## ⚠️ Never uninstall these
+
+- **`com.android.devicelockcontroller`** (Device Lock Controller). If it is uninstalled for every user,
+  `system_server` dies at boot with
+  `RuntimeException: Service with android.app.action.DEVICE_LOCK_CONTROLLER_SERVICE not found` and the phone
+  bootloops. It is fine to leave it installed and disabled (that was the stock state); it has been removed from
+  `lists/heavy.tsv`. Recovery if you already removed it: retry `adb shell pm install-existing --user 0 com.android.devicelockcontroller`
+  in a loop while `system_server` is briefly alive, then reboot.
+- **System RRO overlays** — `com.google.android.overlay.*`, anything under `/product/overlay`, `/system/.../overlay`.
+  Uninstalling one for the last user deletes `/data/resource-cache/<apk>@idmap`; zygote then aborts on the next app
+  fork (`Failed open(...@idmap): No such file or directory`) until a reboot. `com.google.android.overlay.gmsconfig.asi`
+  was removed from `lists/sneaky.tsv` and restored on both users.
+- **Play Services / GSF** (`com.google.android.gms`, `com.google.android.gsf`) — WhatsApp, Snapchat, Reddit, TikTok,
+  push notifications and fused location depend on them. Harden permissions instead (see `AUDIT.md`).
+- **Protected:** `com.motorola.paks` and `com.motorola.paks.notification` reject `pm uninstall --user 0`,
+  `pm disable-user` and `pm suspend` (`package is protected`). `paks` is disabled on stock. Only root removes
+  `paks.notification`.
+- Other core keepers: Moto Launcher + overlays (the only HOME app), WebView, Permission Controller, Media Provider,
+  SystemUI, Settings, Phone/Dialer, Messages, Contacts, Camera, Gboard/HeliBoard, Network Stack, Bluetooth,
+  `com.google.android.ext.services`, `com.google.android.apps.wallpaper` (only `SET_WALLPAPER` resolver),
+  `com.google.android.tts`.
 
 ## Tested on
 
@@ -20,28 +61,31 @@ with calls, SMS, camera, keyboard, launcher, Play Services and OTA intact.
 | Device | Motorola Moto G06 (`moto g06`, `ro.product.device=lagos`) |
 | Android | 15 |
 | Build | `VVOB35.78-66` (security patch 2025-09-05) |
-| Chipset | MediaTek Helio G81 Ultra / 4 GB RAM |
-| Profile | User 0 (Owner) |
-| Result | 269 → **190** packages for user 0; 79 removed; no crashes in `logcat -b crash` |
+| Chipset | MediaTek Helio G81 Ultra / 4 GB RAM, **no NFC** (`ro.boot.product.hardware.sku=nonfc_dsds`) |
+| Profiles | User 0 (Owner) and dormant User 10 ("Personal") |
+| Result | 269 → **188** packages on user 0; 292 → **201** on user 10 (expected 190 / 202 after incident restores) |
 
 Package names differ by model, region, carrier and build. If your G06 is on another build, **run the dry run and
 check the list first**.
 
 ## What it removes
 
-### Wave 1 — `lists/heavy.tsv` (68 packages)
+### Wave 1 — `lists/heavy.tsv` (67 packages)
 
 | Group | Count | Examples |
 |---|---:|---|
 | Google apps & background services | 20 | Gmail, Drive, Maps, Photos, YouTube, YouTube Music, Google TV, Meet, Gemini, Google app/Search, Files, Android Auto, Personal Safety, Digital Wellbeing, Device Health, Android System Intelligence, Location History, carrier Wi-Fi, GMS Supervision |
 | Motorola | 16 | Device Help (`com.motorola.genie`), MotoCare, Moto Help, Game Mode, Security Hub, Moto Signature, Moto Account, Moto Installer, Enterprise services, both CIT test apps, Time & Weather widget, sidebar, FM Radio |
-| AOSP extras | 10 | Chrome, easter egg, Daydream, System Tracing, Device Diagnostics, Device-as-Webcam, SIM Toolkit, Device Lock Controller, Print Spooler, Built-in Print Service |
+| AOSP extras | 9 | Chrome, easter egg, Daydream, System Tracing, Device Diagnostics, Device-as-Webcam, SIM Toolkit, Print Spooler, Built-in Print Service |
 | Setup / partner junk | 9 | Partner bookmarks, Chrome homepage override, print recommendations, Pixel customization, Google feedback, one-time initializer, partner setup, Restore stub, setup-wizard search selector |
 | Telemetry | 3 | Lenovo Service Framework, modem stats, Wi-Fi metrics |
 | Meta | 3 | Facebook App Manager / App Installer / Services |
 | Adware | 3 | InMobi Weather, InMobi Installer, Taboola lockscreen feed |
 | Ads / promo | 2 | Aura/MotoApps (`com.aura.oobe.motorola`), DT Ignite (`com.dti.motorola`) |
 | Accessibility | 2 | TalkBack, Switch Access |
+
+> `com.android.devicelockcontroller` was row #68 in the first published version of this list. It has been removed
+> because uninstalling it for all users bootloops the phone — see [Safety](#️-never-uninstall-these).
 
 ### Wave 2 — `lists/deep.tsv` (11 packages)
 
@@ -51,47 +95,82 @@ check the list first**.
 | AOSP | 7 | legacy USB backup, legacy bookmark provider, live-wallpaper picker, legacy AudioFX, HTML viewer, DSU (dev-only), work-profile provisioning |
 | Motorola | 1 | `com.ape.personalize` (was already disabled on the unit) |
 
-Every row has its own reason in the TSV. Full lists: [`lists/heavy.tsv`](lists/heavy.tsv),
-[`lists/deep.tsv`](lists/deep.tsv).
+### Wave 3 — `lists/aggressive.tsv` (3 packages, user 0)
 
-### What is deliberately kept
+| Package | Why | Trade-off |
+|---|---|---|
+| `com.android.vending` (Play Store) | Two processes, ~290 MB RSS; needs a Google account and phones home constantly | No Play in-app purchases / licence checks for some paid Play apps / Play Games. Aurora Store + F-Droid cover installs. `./restore.sh -p com.android.vending` |
+| `com.motorola.ccc.ota` | The last Motorola background process on user 0 (~139 MB RSS), automatic update checks | No OTA notifications/patches. Reinstall temporarily when you want to update. |
+| `com.google.android.inputmethod.latin` (Gboard) | ~252 MB RSS; cloud/usage features | Only run **after** HeliBoard is installed and selected. Fallback below. |
 
-- **Core Android:** SystemUI, Settings, Moto Launcher + overlays, WebView, Permission Controller, Gboard, Camera,
-  Dialer, Messages, Contacts, Clock, Calendar, Calculator, Media Provider, Downloads, Network Stack, Bluetooth.
-- **Google:** Play Services (`com.google.android.gms`), GSF, Play Store (`com.android.vending`, see below),
-  Google Play Services overlays, `com.google.mainline.telemetry` (a 16 KB mainline version marker, not an app —
-  removing it only breaks update bookkeeping).
-- **Motorola:** OTA (`com.motorola.ccc.ota`), Moto Secure core/vault, Moto gestures, Face Unlock, Dolby,
-  MediaTek and Trustonic services.
-- **Protected:** `com.motorola.paks` and `com.motorola.paks.notification` reject `pm uninstall --user 0`
-  (`package is protected`). `paks` is disabled on stock; `paks.notification` is inert while `paks` is disabled.
+### Sneaky / telemetry (`lists/sneaky.tsv`, 12 packages)
 
-## What's left after wave 2 (analysis)
+Already uninstalled on user 0 of the reference unit; stripped from user 10 on 2026-12-23. Full explanations in
+[`AUDIT.md`](AUDIT.md) and in the TSV: Privacy Sandbox **AdServices** (`adservices.api`, `mainline.adservices`),
+**Federated Compute**, **On-Device Personalization**, **Cross-Device Services / ambient streaming**,
+`com.mediatek.atmwifimeta` (Wi-Fi metrics), `com.mediatek.gbaservice`, **Motorola CCC** device-management / PLM /
+notification, **Google call-log backup**, and `android.autoinstalls.config.motorola.layout`.
 
-Nothing else on user 0 is adware or vendor telemetry. These are the remaining optional cuts, in order of what
-they actually save. Add any of them to a custom TSV and run `./debloat.sh --list <file> --apply`, or try them from
-[`lists/optional.tsv`](lists/optional.tsv) (every row has a reason).
+### Every row has its own reason in its TSV.
 
-| Package | What it does | Cost of keeping (observed on the reference G06) | Verdict |
-|---|---|---|---|
-| `com.android.vending` | Play Store | Two processes, **~290 MB RSS** combined (`:background` + `:quick_launch`) | **Best next cut** if you use Aurora/F-Droid. Breaks Play in-app purchases and licence checks for some paid Play apps. `./restore.sh -p com.android.vending` brings it back. |
-| `com.motorola.ccc.ota` | Motorola OTA updater | **~139 MB RSS**, checks for updates in background | Remove only if you accept no OTA checks; reinstall temporarily to pull an update. |
-| `com.google.android.inputmethod.latin` | Gboard | **~252 MB RSS** | Not telemetry, just heavy. Install and select HeliBoard / FUTO / Unexpected Keyboard **first**, then uninstall. Also turn off Gboard's "Share usage statistics". |
-| `com.google.android.tts` | Text-to-speech | tiny, idle | Only remove if you never use read-aloud / screen readers. |
-| `com.google.android.apps.wallpaper` | Google wallpaper picker | small | Removing can make the launcher's wallpaper picker empty until another gallery app is installed. |
-| `com.google.android.appsearch.apk` | On-device AppSearch index | small | Expert-only; may degrade launcher/settings search further. |
-| `com.ape.faceunlock` | Face Unlock | idle | Remove if you only use the fingerprint reader (turn it off in Settings first). |
-| `com.ape.soundrecorder` | Sound Recorder | idle | Remove if you never record audio. |
-| `com.ape.performances` | "Desempeño" privileged helper | small | Untested removal; tied to Moto power/performance behaviour. Leave unless you want to experiment. |
-| `com.google.android.gms` / `gsf` | Play services | ~520 MB RSS | **Do not remove** — WhatsApp, Snapchat, Reddit, push notifications, location and most third-party apps depend on it. |
+Full lists: [`lists/heavy.tsv`](lists/heavy.tsv), [`lists/deep.tsv`](lists/deep.tsv),
+[`lists/aggressive.tsv`](lists/aggressive.tsv), [`lists/sneaky.tsv`](lists/sneaky.tsv).
 
-Background/telemetry facts from the reference unit after wave 2:
+### Pending after the audit — `lists/audit-removals-pending.tsv` (NOT applied yet)
 
-- No `com.facebook.*`, `com.inmobi.*`, `com.taboola.*`, `com.aura.oobe.*`, `com.dti.motorola`, `com.lenovo.lsf.user`,
-  modem/Wi-Fi metrics, Moto account or Moto device-management packages remain on user 0.
-- `com.motorola.ccc.devicemanagement`, `ccc.mainplm` and `ccc.notification` exist only in the dormant secondary
-  profile on the reference unit — they were never installed on user 0.
-- The only Motorola-specific app process left on user 0 is `com.motorola.ccc.ota`.
+Find My Device, Google Home, Google One, Google Wallet (useless on this non-NFC SKU), Google Carrier Services.
+Each carries Clearcut / Firebase Analytics / Measurement / Phenotype / location SDK references and extra
+permissions. See [`AUDIT.md`](AUDIT.md) §B/E for what each costs if removed (RCS is the only functional loss, from
+Carrier Services). Apply with `./debloat.sh --list lists/audit-removals-pending.tsv --apply` (and `--user 10`).
+
+## Keyboard swap — Gboard → HeliBoard
+
+- Installed **HeliBoard 4.2** from F-Droid (`helium314.keyboard`), APK sha256
+  `69b2b2fb349934371b1ed2d3569541cc0bda987f8aaf5eb5f5b157961f76de86`; permissions: boot/vibrate/user-dictionary/
+  contacts (runtime, not granted) — **no INTERNET**. Selected IME: `helium314.keyboard/.latin.LatinIME`.
+- Quirk: `ime set` / `settings put secure default_input_method` were silently reverted to Gboard while Gboard stayed
+  enabled. Only after `pm disable-user --user 0 com.google.android.inputmethod.latin` did HeliBoard stick (briefly
+  falling back to the Google TTS voice IME in between); Gboard was then uninstalled.
+- **If the keyboard disappears or HeliBoard misbehaves:** `./restore.sh -p com.google.android.inputmethod.latin`,
+  then set Gboard/HeliBoard in Settings → System → Keyboard, or over ADB:
+  `adb shell ime enable helium314.keyboard/.latin.LatinIME; adb shell ime set helium314.keyboard/.latin.LatinIME`.
+- The `secure` setting `enabled_input_methods` still contains a stale Gboard entry. Harmless.
+
+## Second profile — user 10 ("Personal")
+
+Debloated without switching profiles on the phone (`--user 10`): heavy (68) + deep (11) + sneaky (13 at the time) =
+**92 removed**, 292 → 201 packages including HeliBoard. Personal apps in that profile were left untouched
+(messaging, VPN, browser, smart-home, etc.). Only `com.motorola.paks` and `com.android.vending` were already disabled
+there. After the incident, `com.google.android.overlay.gmsconfig.asi` was restored for user 10 and
+`com.android.devicelockcontroller` still needs `pm install-existing --user 10` for parity (not needed for boot while
+it is installed for user 0).
+
+## Incident & current status
+
+While auditing, revoking `READ_CALL_LOG` from GMS killed its processes; the respawn exposed the missing idmap from
+the earlier RRO overlay uninstall, and the recovery reboot then exposed the missing Device Lock Controller package.
+Both fixes are applied in userdata (overlay reinstalled for users 0 and 10; `com.android.devicelockcontroller`
+reinstalled for user 0), but **the phone dropped off USB right afterwards (no ADB, no USB device seen by macOS)
+and has not returned**. It may simply need a physical power-cycle / cable re-plug. Expected state on next boot:
+user 0 = 190 packages, no `DEVICE_LOCK_CONTROLLER_SERVICE` or `GmsConfigOverlayASI` crash. If another removed package
+blocks a later boot stage, retry `adb shell pm install-existing --user 0 <pkg>` in a loop while `system_server` is
+briefly alive. Full timeline: [`AUDIT.md`](AUDIT.md) §Incident.
+
+## What is deliberately kept
+
+- **Core Android:** SystemUI, Settings, Moto Launcher + overlays, WebView, Permission Controller, Camera, Dialer,
+  Messages, Contacts, Clock, Media Provider, Downloads, Network Stack, Bluetooth, `com.android.settings.intelligence`.
+- **Google:** Play Services (`com.google.android.gms`), GSF, Permission Controller, Media Provider, ExtServices,
+  Network Stack, Captive Portal Login, emergency alerts, CellBroadcast, AppSearch, Google TTS, Google Wallpapers
+  (`SET_WALLPAPER` resolver), SetupWizard (dormant), `com.google.mainline.telemetry` (16 KB mainline version marker).
+  Dialer/Messages/Contacts run as Google apps; Messages' `:rcs` Jibe process (~100 MB) can be dropped by turning off
+  RCS chats in the app.
+- **Motorola:** Moto Launcher (bundles Branch SDK — the only HOME app, so it stays; see `AUDIT.md`),
+  `com.motorola.coresettingsext` (~88 MB, Moto settings backend), `com.motorola.android.providers.settings`,
+  `com.motorola.motosecurecore` (Moto Secure backend, untested cut), `com.motorola.paks.notification` (protected),
+  Moto gestures, Face Unlock (`com.ape.faceunlock`, ~73 MB), Dolby (`com.dolby.daxservice`), MediaTek, Trustonic.
+- **Kept on purpose, with trade-offs:** Google Wallpapers, Google TTS, SetupWizard, AppSearch, Face Unlock,
+  Sound Recorder, `com.ape.performances` — reasons in [`lists/optional.tsv`](lists/optional.tsv).
 
 ## Privacy toggles that need the phone UI
 
@@ -101,19 +180,27 @@ immediately reset to `1`), so do them by hand in Settings:
 - **Usage & diagnostics:** Settings → Security & privacy → More security & privacy → Usage & diagnostics → **off**.
 - **Ads:** Settings → Google → All services → Ads → **Delete advertising ID** / opt out of Ads Personalization.
 - **Network preferences:** Settings → Network & internet → Internet → Network preferences → turn off
-  "Turn on Wi-Fi automatically" (and any "Open Wi-Fi network" / notification suggestions).
-- **Gboard:** Gboard settings → Privacy → **Share usage statistics off**.
+  "Turn on Wi-Fi automatically" and any "Open Wi-Fi network" / notification suggestions.
+- **Play Protect cloud scanning:** with Play Store gone this is less relevant, but Settings → Security & privacy →
+  App security → Google Play Protect → turn off "Improve harmful app detection" (the matching global key
+  `upload_apk_enable` was `1` on the reference unit).
+- **RCS:** Google Messages → Settings → RCS chats → off (drops the `:rcs` process and Google Jibe routing).
 - **Backups:** Settings → System → Backup → confirm you are not backing up to Google unless you want to.
 - **Private DNS (optional):** Settings → Network & internet → Private DNS → provider hostname if you use one
-  (e.g. a DoT resolver you trust). The stock mode is `opportunistic`.
+  (e.g. a DoT resolver you trust); stock mode is `opportunistic`.
+- **Gboard** privacy toggle is no longer relevant on user 0 (Gboard removed); if you restore Gboard, turn
+  "Share usage statistics" off.
 
-`./privacy.sh` does the part that *does* stick via ADB (background scanning / Wi-Fi wakeup):
+`./privacy.sh` does the part that *does* stick via ADB:
 
 ```bash
 ./privacy.sh --show     # current values
-./privacy.sh --apply    # wifi_wakeup_enabled, wifi_scan_always_enabled, ble_scan_always_enabled → 0
-./privacy.sh --revert   # stock values
+./privacy.sh --apply    # wifi_wakeup_enabled, wifi_scan_always_enabled, ble_scan_always_enabled, auto_wifi, upload_apk_enable → 0
+./privacy.sh --revert   # stock values (1, 0, 0, 1, 1)
 ```
+
+`auto_wifi` and `upload_apk_enable` were added after reading the audit dump (both were `1` on the reference unit) and
+were not re-tested on the phone.
 
 ## Requirements
 
@@ -131,23 +218,25 @@ cd moto-g06-debloat
 adb devices                 # confirm the phone is listed and authorised
 ./debloat.sh                # DRY RUN wave 1: shows what would be removed, changes nothing
 ./debloat.sh --apply        # remove wave 1 (logged to logs/)
-./debloat.sh --list lists/deep.tsv           # dry run wave 2
-./debloat.sh --list lists/deep.tsv --apply   # remove wave 2 (logged to logs/)
-./privacy.sh                # optional: stop Wi-Fi wakeup / background scanning
+./debloat.sh --list lists/deep.tsv --apply            # wave 2
+./debloat.sh --list lists/aggressive.tsv --apply      # wave 3 — ONLY after HeliBoard (or another IME) is installed + selected!
+./debloat.sh --user 10 --list lists/deep.tsv --apply  # same for a second profile
+./privacy.sh                # optional: Wi-Fi wakeup/background scanning/APK upload keys
 ./tweaks.sh                 # optional: 0.5x animations for a snappier feel
 ```
 
 Undo at any time with `./restore.sh` (latest run), `./restore.sh --list lists/deep.tsv`, or `./restore.sh -p <pkg>`.
 
-After a reboot, fix these three things by hand:
+After a reboot / debloat, fix these by hand:
 
-1. **Default browser** — Chrome was the default and is now gone. Settings → Apps → Default apps →
-   Browser app → pick Brave (or whatever you use).
-2. **Gallery** — Photos was the only gallery app. Install e.g. Fossify Gallery from F-Droid/Aurora if you
-   want a gallery.
+1. **Default browser** — Chrome is gone and the BROWSER role was empty. Settings → Apps → Default apps →
+   Browser app → pick Brave.
+2. **Gallery** — Photos was the only gallery app. Install e.g. Fossify Gallery from F-Droid/Aurora.
 3. **Weather** — InMobi Weather and the Moto widget are removed, so lockscreen weather shows `--`.
+4. **Keyboard** — confirm HeliBoard appears; if not, restore Gboard (see [Keyboard swap](#keyboard-swap--gboard--heliboard)).
+5. **Play Store** — install/use Aurora Store + F-Droid (already present on the reference unit).
 
-Then check: call someone, send an SMS, take a photo, open the keyboard, open Aurora/F-Droid.
+Then check: call someone, send an SMS, take a photo, open the keyboard, open Aurora/F-Droid, WhatsApp/Snapchat push.
 
 ## Script options
 
@@ -159,12 +248,13 @@ Then check: call someone, send an SMS, take a photo, open the keyboard, open Aur
 | `--dry-run` | Show what would be removed |
 | `--user N` | Android user id to modify (default `0`; see `adb shell pm list users`) |
 | `--serial ID` | Pick a device when more than one is connected (or set `ANDROID_SERIAL`) |
-| `--list FILE` | Use another TSV list (default `lists/heavy.tsv`; try `lists/deep.tsv`) |
+| `--list FILE` | Use another TSV list (default `lists/heavy.tsv`; try `lists/deep.tsv`, `lists/aggressive.tsv`) |
 | `--force` | Skip the Moto G06 model check |
 
 `--apply` writes `logs/debloat-<timestamp>.tsv` and updates `logs/latest.tsv`.
 For each package the script tries `pm uninstall -k --user N <pkg>`; if the package is protected it falls back to
 `pm disable-user --user N <pkg>`. Nothing on the system partition is deleted. No root, no `pm clear`.
+Comment lines (`#`) in a list are ignored — notes and do-not-remove warnings live there.
 
 ### `restore.sh`
 
@@ -172,6 +262,7 @@ For each package the script tries `pm uninstall -k --user N <pkg>`; if the packa
 ./restore.sh                                   # restore everything in logs/latest.tsv
 ./restore.sh --log logs/debloat-20261223.tsv   # restore a specific run
 ./restore.sh -p com.google.android.apps.photos # restore one package
+./restore.sh -p com.google.android.inputmethod.latin  # emergency keyboard recovery
 ./restore.sh --list lists/heavy.tsv            # reinstall every package from a list
 ./restore.sh --dry-run                         # show what would be restored
 ```
@@ -185,7 +276,7 @@ Restoring uses `pm install-existing --user N <pkg>` then `pm enable --user N <pk
 ./tweaks.sh --revert    # 1.0x
 ./tweaks.sh --show      # print current values
 
-./privacy.sh --apply    # stop Wi-Fi wakeup + background Wi-Fi/BLE scanning
+./privacy.sh --apply    # stop Wi-Fi wakeup + background Wi-Fi/BLE scanning + auto_wifi + upload_apk_enable
 ./privacy.sh --revert   # stock values
 ./privacy.sh --show
 ```
@@ -201,14 +292,22 @@ Restoring uses `pm install-existing --user N <pkg>` then `pm enable --user N <pk
   adb shell pm list packages -d --user 0
   ```
 
-  The scripts do this for you. To debloat a secondary profile too, pass `--user 10` (it does not require switching
-  to that profile on the phone).
-- **The Moto launcher survives** without the Google app. Its search widget may be gone or empty; Brave/Perplexity
-  are unaffected.
-- **Removing Android System Intelligence (`com.google.android.as`)** removes features like smart suggestions and
-  live captions. No crashes were logged on the tested build.
-- **No crashes in `logcat -b crash`** after either wave or after a cold reboot.
-- This repo was built from real runs on one unit; raw logs and snapshots are in [`results/`](results) and
+  The scripts do this for you. To debloat a secondary profile too, pass `--user 10`.
+- **Uninstalling a system package on the last user can remove it from the system resolver.** `com.android.devicelockcontroller`
+  was harmless while installed for user 10, but once removed there too it broke `system_server` at boot. Before
+  uninstalling a system app on a second profile, ask whether `system_server` or another user's app resolves a service
+  from it.
+- **Never uninstall RRO overlays** (`com.google.android.overlay.*`, `/product/overlay`). See [Safety](#️-never-uninstall-these).
+- **Persistent apps** (e.g. `com.ontim.sidebar`, `/system/app/SideBar/SideBar.apk`) keep running after
+  `pm uninstall --user 0` until reboot; `am force-stop` did not kill the zombie. `pm disable-user` on the
+  already-uninstalled package succeeded and it should stay dead after a reboot.
+- **The Moto launcher survives** without the Google app; its search widget may be gone or empty. It bundles the
+  Branch SDK (see `AUDIT.md`); it is the only HOME app, so keep it.
+- **Removing Android System Intelligence (`com.google.android.as`)** removes smart suggestions/live captions; no
+  crashes were logged on the tested build.
+- **GMS `pm revoke` kills its processes** for a moment; the respawn can expose stale zygote/overlay state. Revoke
+  permissions one at a time and verify apps can still fork/launch afterwards.
+- This repo was built from real runs on one unit; raw logs are in [`results/`](results) and
   [`snapshots/`](snapshots).
 
 ## Repository layout
@@ -217,13 +316,21 @@ Restoring uses `pm install-existing --user N <pkg>` then `pm enable --user N <pk
 debloat.sh                 main script (dry-run by default, --apply to act)
 restore.sh                 undo a run / restore individual packages
 tweaks.sh                  optional 0.5x animation scales
-privacy.sh                 optional background scanning / Wi-Fi wakeup settings
+privacy.sh                 optional background scanning / Wi-Fi wakeup / APK upload settings
 lib/common.sh              shared adb/device helpers
-lists/heavy.tsv            wave 1: 68 packages removed by default (package, group, reason)
-lists/deep.tsv             wave 2: 11 idle extras removed on the reference unit
+AUDIT.md                   Google + Motorola privacy audit, incidents, pending cuts (2026-12-23)
+lists/heavy.tsv            wave 1: 67 packages (devicelockcontroller removed — boot-critical)
+lists/deep.tsv             wave 2: 11 idle extras
+lists/aggressive.tsv       wave 3: Play Store, Moto OTA, Gboard (user 0)
+lists/sneaky.tsv           telemetry/ads stack already uninstalled on user 0; applied to user 10
+lists/audit-removals-pending.tsv   5 Google cuts found by the audit — NOT applied yet
 lists/optional.tsv         extra candidates NOT removed by default — read each reason first
-results/debloat-log.tsv    wave 1 result log
-results/debloat-wave2-log.tsv   wave 2 result log
+results/debloat-log.tsv                  wave 1 result log (user 0)
+results/debloat-wave2-log.tsv            wave 2 result log (user 0)
+results/debloat-wave3-aggressive-u0.tsv  wave 3 result log (user 0)
+results/debloat-user10-wave1-heavy.tsv   user 10 heavy log
+results/debloat-user10-wave2-deep.tsv    user 10 deep log
+results/debloat-user10-wave3-telemetry.tsv  user 10 sneaky log
 results/user0-installed-after.txt        user 0 packages after wave 1 (201)
 results/user0-installed-after-wave2.txt  user 0 packages after wave 2 (190)
 snapshots/VVOB35.78-66/    pre-debloat package snapshots (all / system / third-party)
@@ -232,9 +339,10 @@ logs/                      created at runtime, git-ignored
 
 ## Disclaimer
 
-Use at your own risk. Removing system packages can break features, bootloops are possible if you edit the list,
-and package names change between builds. Back up your data and keep `logs/latest.tsv` so you can restore.
-Nothing here grants root or modifies the system partition. Not affiliated with Motorola or Lenovo.
+Use at your own risk. Removing system packages can break features and bootloops are possible if you edit the list
+(see [Safety](#️-never-uninstall-these) and the incident in [`AUDIT.md`](AUDIT.md)). Package names change between
+builds. Back up your data, keep `logs/latest.tsv`, and don't uninstall boot-critical services. Nothing here grants
+root or modifies the system partition. Not affiliated with Motorola or Lenovo.
 
 ## License
 

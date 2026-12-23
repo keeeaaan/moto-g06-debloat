@@ -1,0 +1,17 @@
+com.google.android.adservices.api	telemetry	Privacy Sandbox / Ad Services: topics, attribution and ad-measurement daemon (no user-facing app). Already uninstalled on user 0 of the reference unit; still present on user 10.
+com.google.mainline.adservices	telemetry	Project Mainline ad-services module marker. Already uninstalled on user 0; still present on user 10.
+com.google.android.federatedcompute	telemetry	Federated Compute: Google's on-device model-training/telemetry scheduler. Already uninstalled on user 0; still present on user 10.
+com.google.android.ondevicepersonalization.services	telemetry	On-Device Personalization: runs Google-supplied personalization/ad models on device. Already uninstalled on user 0; still present on user 10.
+# DO NOT UNINSTALL com.google.android.overlay.gmsconfig.asi (or any other /product/overlay RRO).
+# It is a static resource overlay for framework-res. Uninstalling it for the last user deletes
+# /data/resource-cache/product@overlay@GmsConfigOverlayASI.apk@idmap; zygote then aborts on the
+# next app fork ("Failed open(...@idmap): No such file or directory") until the next reboot.
+# It was removed from this list on 2026-12-23 and restored on both users. See AUDIT.md.
+com.google.ambient.streaming	telemetry	Cross-Device Services / Phone Hub app streaming to Chromebook. Closed-source Google privileged app; already uninstalled on user 0.
+com.mediatek.atmwifimeta	telemetry	MediaTek Wi-Fi metrics telemetry. Already uninstalled on user 0; still present on user 10.
+com.mediatek.gbaservice	telemetry	MediaTek Generic Bootstrapping Architecture (SIM/carrier token) service. Already uninstalled on user 0; still present on user 10.
+com.motorola.ccc.devicemanagement	telemetry	Motorola device-management service (fleet/telemetry backend). Already uninstalled on user 0; still present on user 10.
+com.motorola.ccc.mainplm	telemetry	Motorola Product Lifecycle Management service. Already uninstalled on user 0; still present on user 10.
+com.motorola.ccc.notification	telemetry	Motorola notification/push component tied to the CCC device-management stack. Already uninstalled on user 0; still present on user 10.
+com.android.calllogbackup	telemetry	Google call-log backup transport. Already uninstalled on user 0; still present on user 10.
+android.autoinstalls.config.motorola.layout	junk	Motorola auto-install layout config (preloads demo/partner apps on setup). Already uninstalled on user 0; still present on user 10.
