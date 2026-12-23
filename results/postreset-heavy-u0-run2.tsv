@@ -1,0 +1,74 @@
+# moto-g06-debloat log
+# date: 2026-12-23 20:45:41
+# device: moto g06 (lagos)
+# build: VVOB35.78-66
+# user: 0
+# list: lists/heavy.tsv
+# status	package	group	note
+SKIPPED	com.inmobi.installer	adware	InMobi app installer
+SKIPPED	com.inmobi.weather	adware	Weather (InMobi/OneLouder) - also feeds lock-screen/weather widget temp
+SKIPPED	com.taboola.ody	adware	Taboola lockscreen/news feed content
+SKIPPED	com.aura.oobe.motorola	ads	MotoApps / Aura out-of-box app suggestions
+SKIPPED	com.dti.motorola	ads	DT Ignite / Moto App Manager (silently installs partner apps)
+SKIPPED	com.facebook.appmanager	meta	Meta App Manager
+SKIPPED	com.facebook.system	meta	Meta App Installer
+SKIPPED	com.facebook.services	meta	Meta Services
+SKIPPED	com.motorola.demo	moto	Retail demo mode
+SKIPPED	com.motorola.motocare	moto	MotoCare support/chat
+SKIPPED	com.motorola.genie	moto	Device Help / Moto Help
+SKIPPED	com.motorola.motocit	moto	CIT hardware diagnostics (dialer code)
+SKIPPED	com.ontim.cit	moto	ODM CIT diagnostics
+SKIPPED	com.motorola.help	moto	Moto Help (already disabled)
+SKIPPED	com.motorola.gamemode	moto	Moto Game Mode (already disabled)
+SKIPPED	com.motorola.securityhub	moto	Moto Security Hub (already disabled)
+SKIPPED	com.motorola.motosignature.app	moto	Moto Signature (already disabled)
+SKIPPED	com.motorola.account	moto	Moto Account
+SKIPPED	com.motorola.installer	moto	Moto app installer stub
+SKIPPED	com.motorola.enterprise.service	moto	Thinkshield enterprise service
+SKIPPED	com.motorola.enterprise.adapter.service	moto	Thinkshield enterprise adapter
+SKIPPED	com.motorola.timeweatherwidget	moto	Moto time/weather widget
+SKIPPED	com.ontim.sidebar	moto	Moto sidebar
+SKIPPED	com.ontim.fmradio	moto	FM Radio (needs wired headphones)
+SKIPPED	com.lenovo.lsf.user	telemetry	Lenovo Service Framework / feedback
+SKIPPED	com.motorola.bach.modemstats	telemetry	Modem stats telemetry
+SKIPPED	com.motorola.wifi.motowifimetrics	telemetry	Wi-Fi metrics telemetry
+SKIPPED	com.motorola.android.providers.chromehomepage	junk	Forces Chrome homepage
+SKIPPED	com.android.providers.partnerbookmarks	junk	Preloaded partner bookmarks
+SKIPPED	com.google.android.printservice.recommendation	junk	Print service recommendations
+SKIPPED	com.google.android.apps.customization.pixel	junk	Pixel customization (useless on Moto)
+SKIPPED	com.google.android.feedback	junk	Google feedback
+SKIPPED	com.google.android.onetimeinitializer	junk	One-time init
+SKIPPED	com.google.android.partnersetup	junk	Partner setup
+SKIPPED	com.google.android.apps.restore	junk	"Restore your data" stub
+SKIPPED	com.google.android.apps.setupwizard.searchselector	junk	Setup wizard search selector
+SKIPPED	com.google.android.apps.safetyhub	google	Personal Safety
+SKIPPED	com.google.android.apps.wellbeing	google	Digital Wellbeing
+SKIPPED	com.google.android.apps.turbo	google	Device Health Services
+SKIPPED	com.google.android.as	google	Android System Intelligence
+SKIPPED	com.google.android.as.oss	google	Android System Intelligence (OSS)
+SKIPPED	com.google.android.apps.carrier.carrierwifi	google	Carrier Wi-Fi
+SKIPPED	com.google.android.projection.gearhead	google	Android Auto
+SKIPPED	com.google.android.apps.bard	google	Gemini app
+SKIPPED	com.google.android.apps.docs	google	Google Drive
+SKIPPED	com.google.android.gm	google	Gmail
+SKIPPED	com.google.android.apps.maps	google	Google Maps
+SKIPPED	com.google.android.apps.photos	google	Google Photos (ONLY gallery app installed)
+SKIPPED	com.google.android.youtube	google	YouTube
+SKIPPED	com.google.android.apps.youtube.music	google	YouTube Music (already disabled)
+SKIPPED	com.google.android.videos	google	Google TV / Play Movies (already disabled)
+REMOVED	com.google.android.apps.tachyon	google	Google Meet (already disabled)
+REMOVED	com.google.android.gms.supervision	google	GMS Supervision (already disabled)
+REMOVED	com.google.android.gms.location.history	google	Location History
+REMOVED	com.google.android.apps.nbu.files	google	Files by Google
+REMOVED	com.google.android.googlequicksearchbox	google	Google app / Search / Assistant (breaks search widget)
+REMOVED	com.google.android.marvin.talkback	a11y	TalkBack
+REMOVED	com.google.android.accessibility.switchaccess	a11y	Switch Access
+REMOVED	com.android.chrome	aosp	Chrome (Brave installed)
+REMOVED	com.android.egg	aosp	Android easter egg
+REMOVED	com.android.dreams.basic	aosp	Basic screensaver
+REMOVED	com.android.traceur	aosp	System Tracing
+REMOVED	com.android.devicediagnostics	aosp	Device diagnostics
+REMOVED	com.android.printspooler	aosp	Print spooler
+REMOVED	com.android.bips	aosp	Built-in print service
+REMOVED	com.android.DeviceAsWebcam	aosp	USB webcam mode
+REMOVED	com.android.stk	aosp	SIM Toolkit (already disabled)

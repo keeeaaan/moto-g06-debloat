@@ -1,0 +1,12 @@
+# moto-g06-debloat log
+# date: 2026-12-23 20:42:00
+# device: moto g06 (lagos)
+# build: VVOB35.78-66
+# user: 0
+# list: lists/preload-bloat.tsv
+# status	package	group	note
+SKIPPED	ai.perplexity.app.android	bloatware	Perplexity (installed via Play Store 2025-12-03 14:30 during first-boot setup — Motorola partner preload; user app in /data/app so system lists never touched it). Pending: phone was off USB.
+SKIPPED	com.microsoft.copilot	bloatware	Microsoft Copilot (Play Store 2025-12-04 17:50 — Motorola partner preload). Pending.
+SKIPPED	com.linkedin.android	bloatware	LinkedIn (Play Store 2025-12-04 17:51 — Motorola partner preload). Pending.
+SKIPPED	com.adobe.scan.android	bloatware	Adobe Scan (Play Store 2025-12-03 14:31 — Motorola partner preload). Pending.
+REMOVED	com.facebook.katana	bloatware	Facebook app — appeared on user 0 right after the 2026-12-23 factory reset (Play Store preload/auto-install; user app in /data/app). Not installed before the reset. Reinstall from Aurora/Play if ever wanted.

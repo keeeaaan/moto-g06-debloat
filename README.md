@@ -4,24 +4,27 @@ No-root ADB debloat, FOSS replacement setup and privacy audit for the **Motorola
 Android 15, build `VVOB35.78-66`)**. Reversible per-user `pm uninstall` with logs + `restore.sh`, plus the plan for a
 full LineageOS-GSI / microG switch once a Linux machine is available.
 
-> ## ⚠️ CURRENT STATUS — 2026-12-23 ~20:30: PHONE RESET IN PROGRESS
-> The phone is going through **Recovery → Wipe data/factory reset** right now. Reason: after the final purge on
-> 2026-12-23 20:19 I removed `com.google.android.sdksandbox`, which is **boot-critical** — `PackageManagerService`
-> throws `There should exactly one sdk sandbox package; found 0: matches=[]` in its constructor, before the `package`
-> service exists, so not even `pm install-existing` can run. A factory reset is the only recovery (details:
-> [`AUDIT.md`](AUDIT.md), [`POST-GMS-TELEMETRY.md`](POST-GMS-TELEMETRY.md) §5).
->
-> **After the reset the phone is stock Android 15 again** — GMS/GSF, Google apps and Moto apps are back, and every
-> removal/setting from 2026-12-23 is undone. All lists, scripts and logs in this repo survive. **Do not re-apply
-> anything without reading [`AGENTS.md`](AGENTS.md) first** — it has the HARD BLOCK list, the one-package-at-a-time
-> workflow and the recovery playbook. `debloat.sh` now refuses the known boot-critical packages automatically.
->
-> Last verified pre-reset state (historical, no longer on the phone): user 0 = 171 packages (from 269), user 10 = 190
-> (from 292); GMS/GSF and Google Phone/Messages/Contacts/Clock gone; Fossify Launcher/Phone/Messages/Contacts/
-> Calendar/Clock/Calculator/Notes/Gallery + Brave + Organic Maps + eSpeak NG + HeliBoard as defaults; the 4 Play-Store
-> partner preloads (Perplexity, Copilot, LinkedIn, Adobe Scan) and most Moto/Google apps removed. Before the purge the
-> phone had rebooted clean multiple times without GMS (verified `boot_completed=1`, zero GMS processes, roles
-> persisted, only a silent once-per-boot SetupWizard crash).
+> ## ✅ CURRENT STATUS — 2026-12-23 20:51: post-reset rebuild DONE & verified
+> The phone was factory-reset at ~20:30 (Recovery → Wipe data) because the 20:19 purge had removed the boot-critical
+> `com.google.android.sdksandbox`. The reset also removed the secondary profile: **only user 0 exists now**. The safe
+> rebuild was then applied in reboot-verified batches (full rules: [`AGENTS.md`](AGENTS.md); logs:
+> `results/postreset-*.tsv`):
+> - Installed from F-Droid/official sources: **HeliBoard 4.2, F-Droid, Aurora 4.8.6, Fossify Phone/Contacts/Messages/
+>   Calendar/Clock/Calculator/Notes/Gallery/Home, Organic Maps, eSpeak NG, Brave 1.85.120**.
+> - Defaults: **HOME = Fossify Home, SMS = Fossify Messages, DIALER = Fossify Phone, BROWSER = Brave, IME = HeliBoard,
+>   TTS = eSpeak NG**; Fossify + Organic Maps runtime permissions pre-granted.
+> - Removed & verified across reboots: Play-Store preload `com.facebook.katana`, **heavy 67**, **deep 11**,
+>   **sneaky 12** (all re-installed by the reset, now gone again), **aggressive 3** (Play Store, Moto OTA, Gboard),
+>   **google-audit** (Carrier Services — others were not installed), **google-out 6** (GMS, GSF, Google Dialer,
+>   Messages, Contacts, Clock; `setupwizard` refused by the guard and left installed). `privacy.sh --apply` → all five
+>   keys 0; screen timeout = 2147483647 (no auto-lock).
+> - **Verified final state:** user 0 = **192 packages**, 15 third-party (all FOSS/Brave), **zero GMS/GSF processes**;
+>   `logcat -b crash` has only the one silent `com.google.android.setupwizard` boot crash (ROM force-restores it;
+>   harmless). Bluetooth ON, no BT crash.
+> - **Not re-removed on purpose:** `com.motorola.launcher3` (now non-default HOME backup) and the unverified Moto/Google
+>   rows of `lists/moto-google-purge.tsv` — do not batch-run; test one at a time before Linux day.
+> - **Lesson recorded in AGENTS.md:** wait ~20–25 s + `sync` after `pm uninstall` before rebooting — package-restrictions
+>   writes are lazy and fast reboots reverted 12/12 sneaky + 16 heavy + 6 deep packages until re-applied with the wait.
 
 ## Read these first
 
@@ -62,7 +65,7 @@ full LineageOS-GSI / microG switch once a Linux machine is available.
 | [`lists/sneaky.tsv`](lists/sneaky.tsv) | 12 | Telemetry/ad-tech already uninstalled on user 0; applied to user 10. RRO overlay excluded + guarded. |
 | [`lists/google-audit.tsv`](lists/google-audit.tsv) | 5 | Wave 4: Find My Device, Google Home, Google One, Wallet (no NFC), Carrier Services. |
 | [`lists/google-out.tsv`](lists/google-out.tsv) | 7 | Wave 5: GMS, GSF, Google Phone/Messages/Contacts/Clock/SetupWizard (setupwizard row is refused by the guard now; ROM restores it anyway). |
-| [`lists/preload-bloat.tsv`](lists/preload-bloat.tsv) | 4 | Play-Store partner preloads on user 0: Perplexity, Copilot, LinkedIn, Adobe Scan (user-space `/data/app` — low risk). |
+| [`lists/preload-bloat.tsv`](lists/preload-bloat.tsv) | 5 | Play-Store preloads on user 0: Perplexity, Copilot, LinkedIn, Adobe Scan + **Facebook** (`com.facebook.katana`, auto-installed at the 2026-12-23 reset; user-space `/data/app` — low risk). |
 | [`lists/moto-google-purge.tsv`](lists/moto-google-purge.tsv) | 19 | **HISTORICAL / DO NOT BATCH-RUN.** The 20:19 purge that included `sdksandbox` (now removed + guarded). Other Moto/Google rows were verified working in-session but **never reboot-verified** — test one at a time. |
 | [`lists/optional.tsv`](lists/optional.tsv) | 10 | Candidates with trade-offs; never applied automatically. |
 
@@ -83,7 +86,8 @@ System/Moto purge rows only one-by-one with reboot verification.
 | FOSS prep + Brave + Fossify + wave 4/5 | 195 / 187 | 211 / 203 | Fossify suite, Organic Maps, Brave role, eSpeak later |
 | GMS out (wave 5) | 189 | 205 | GMS, GSF, Google Phone/Messages/Contacts/Clock/SetupWizard removed; booted twice without GMS |
 | 20:19 purge (pre-reboot) | 171 | 190 | 4 preloads + 16 Moto/Google leftovers; worked until reboot exposed `sdksandbox` |
-| **After 20:30 factory reset** | **stock (≈269)** | **stock (≈292)** | all changes undone on the phone; repo lists/scripts remain |
+| **After 20:30 factory reset** | stock + FOSS | — | user 10 removed by reset; preload: Facebook only |
+| **20:51 post-reset rebuild** | **192** | — | 15 third-party apps; GMS/GSF/Google apps gone; all rebuild steps reboot-verified |
 
 ### What the waves did (when applied on the reference unit)
 
@@ -112,7 +116,7 @@ System/Moto purge rows only one-by-one with reboot verification.
 - **`sneaky.tsv` (12):** Privacy Sandbox AdServices (`adservices.api`, `mainline.adservices`), Federated Compute,
   On-Device Personalization, Ambient Streaming / Cross-Device Services, MediaTek Wi-Fi metrics & GBA, Motorola CCC
   device-management/PLM/notification, Google call-log backup, Moto auto-install layout.
-- **`preload-bloat.tsv` (4):** Perplexity, Copilot, LinkedIn, Adobe Scan — installed via Play Store on 3–4 Dec 2025
+- **`preload-bloat.tsv` (5):** Perplexity, Copilot, LinkedIn, Adobe Scan (3–4 Dec 2025) + Facebook (`com.facebook.katana`, auto-installed at the 23 Dec 2026 reset)
   (Motorola partner preloads; user apps in `/data/app`, not touched by system lists). Reddit/Snapchat/TikTok/Amazon/eBay
   were installed via Aurora Store by the owner and left alone.
 - **`moto-google-purge.tsv` (19 after removing sdksandbox):** MotoSetupWizard, Moto Secure Core, CoreSettingsExt,
@@ -149,7 +153,8 @@ System/Moto purge rows only one-by-one with reboot verification.
   phone boots normally in ~20 s; only crash-buffer entry. Reinstalling GSF alone would silence it; not worth it.
 - **USB hub:** the LG monitor hub drops/re-adds the phone slowly after reboots (up to ~7–10 min, or after heavy ADB
   streaming). Check `ioreg -p IOUSB -l -w 0 | grep "USB Product Name"`; wait or re-plug before panicking.
-- **Multi-user quirk:** `pm list packages` without `--user` shows the union of users; always pass `--user 0` / `--user 10`.
+- **Multi-user quirk:** `pm list packages` without `--user` shows the union of users; always pass `--user 0` (the reset removed user 10; earlier sessions had it).
+- **Persistence quirk:** wait ~20–25 s + `sync` after `pm uninstall` (and grants/roles) before rebooting — fast reboots lost recent uninstalls until re-applied.
 - **Google Play Protect config keys:** `upload_apk_enable=0`, `auto_wifi=0`, `wifi_wakeup_enabled=0`,
   `wifi_scan_always_enabled=0`, `ble_scan_always_enabled=0` (applied by `privacy.sh`); `network_recommendations_enabled`
   is GMS-reset to 1.

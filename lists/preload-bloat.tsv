@@ -2,3 +2,4 @@ ai.perplexity.app.android	bloatware	Perplexity (installed via Play Store 2025-12
 com.microsoft.copilot	bloatware	Microsoft Copilot (Play Store 2025-12-04 17:50 — Motorola partner preload). Pending.
 com.linkedin.android	bloatware	LinkedIn (Play Store 2025-12-04 17:51 — Motorola partner preload). Pending.
 com.adobe.scan.android	bloatware	Adobe Scan (Play Store 2025-12-03 14:31 — Motorola partner preload). Pending.
+com.facebook.katana	bloatware	Facebook app — appeared on user 0 right after the 2026-12-23 factory reset (Play Store preload/auto-install; user app in /data/app). Not installed before the reset. Reinstall from Aurora/Play if ever wanted.

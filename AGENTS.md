@@ -5,15 +5,28 @@ Read this **before touching the phone or any list**. These rules exist because t
 
 ## Current state (keep this section updated)
 
-- **2026-12-23 ~20:30:** after removing `com.google.android.sdksandbox` the phone hit a `system_server` crash loop
-  (`PackageManagerService`: `There should exactly one sdk sandbox package; found 0: matches=[]`). No ADB fix exists
-  (the crash happens before the `package` service registers), so the phone went through **Recovery → Wipe
-  data/factory reset**. After it boots it is **stock Android 15 again** (GMS/GSF/Google/Moto apps restored;
-  `user 0 ≈ 269`, `user 10 ≈ 292` packages).
-- **All debloat on the phone from 2026-12-23 (waves 1–5, purge, HeliBoard/Brave/Fossify, GMS permission revokes,
-  screen timeout, Bluetooth toggle) was undone by the reset.** The repo still holds every list, script and log.
-- Next planned step: Linux day → unlock (`kaeru`/`tanuki`, Linux-only, wipes again) → LineageOS/TrebleDroid GSI →
-  microG (`LINEAGE.md`, `MICROG.md`). If the phone is used before that, re-apply only the safe, verified lists.
+- **2026-12-23 20:51 — POST-RESET REBUILD DONE AND VERIFIED.** The factory reset (forced by the `sdksandbox` bootloop)
+  removed the secondary profile too: **only user 0 (Owner) exists now**. Safe rebuild applied on user 0 in
+  reboot-verified batches (logs: `results/postreset-*.tsv`):
+  - Installed from F-Droid/official sources: HeliBoard 4.2, F-Droid, Aurora 4.8.6, Fossify Phone/Contacts/Messages/
+    Calendar/Clock/Math/Notes/Gallery/Home, Organic Maps 2026.12.02, eSpeak NG 1.52.0, Brave 1.85.120.
+  - Roles: HOME = `org.fossify.home`, SMS = `org.fossify.messages`, DIALER = `org.fossify.phone`, BROWSER =
+    `com.brave.browser`; IME = `helium314.keyboard/.latin.LatinIME`; TTS = `com.reecedunn.espeak`; runtime
+    permissions pre-granted to the Fossify apps + Organic Maps.
+  - Removed (persisted across reboots): preload bloat (`com.facebook.katana` — it appeared via Play Store at reset;
+    Perplexity/Copilot/LinkedIn/Adobe Scan were NOT installed this time), heavy 67, deep 11, sneaky 12 (all 12 were
+    installed again after the reset — now removed on user 0), aggressive 3 (Play Store, Moto OTA, Gboard), google-audit
+    (Carrier Services; the other 4 were not installed), google-out 6 (GMS, GSF, Google Dialer/Messages/Contacts/Clock;
+    `setupwizard` REFUSED by guard).
+  - `privacy.sh --apply` → all five keys 0; `screen_off_timeout=2147483647`.
+  - Final verified state: **user 0 = 192 packages**, 15 third-party (all FOSS/Brave), **zero GMS/GSF processes**,
+    `logcat -b crash` = only the one silent `com.google.android.setupwizard` boot crash (ROM force-restores it;
+    harmless). Bluetooth ON and no BT crash (HCI snoop log default after reset is fine; keep it Disabled).
+  - **Still installed on purpose (not yet re-removed):** `com.motorola.launcher3` (non-default HOME now; only a
+    backup launcher) and the unverified Moto/Google purge rows from `lists/moto-google-purge.tsv`. Do not batch them;
+    test one at a time with reboot checks if wanted before Linux day.
+- **Still pending:** Linux day → unlock (`kaeru`/`tanuki`, Linux-only, wipes again) → LineageOS/TrebleDroid GSI → microG
+  (`LINEAGE.md`, `MICROG.md`).
 
 ## 🚫 HARD BLOCK — never uninstall / disable / suspend these (the script refuses them too)
 
@@ -40,12 +53,17 @@ Also: **never** `pm disable-user` / `pm suspend` `com.google.android.sdksandbox`
    - Search AOSP/known sources for the package: `PackageManagerService`, `SystemServer`, `framework-res`
      `config_*` strings, required services/providers (`getRequired*PackageName`).
    - Treat **no launcher icon / dormant / no running process** as *no evidence of removability*, not as evidence of safety.
-3. **One risky package at a time, then `adb reboot` and verify:** `sys.boot_completed=1`, `pm list packages --user 0`
+3. **WAIT BEFORE REBOOTING after any `pm uninstall`/`pm grant`/role change: sleep ~20–25 s then `sync` before
+   `adb reboot`.** Package-restrictions writes are flushed lazily; on 2026-12-23 20:44 a reboot issued ~1 s after a
+   12-package batch brought back 12/12 sneaky packages, 16/67 heavy and 6/11 deep on the next boot. Re-applying the
+   same lists, waiting 25 s + `sync`, then rebooting kept everything removed. Check with a dry run after reboot
+   (`0 would be removed` = persisted).
+4. **One risky package at a time, then `adb reboot` and verify:** `sys.boot_completed=1`, `pm list packages --user 0`
    count, roles, launcher home, Settings opens, `logcat -d -b crash` clean. Only then continue.
-4. **Never batch multiple boot-path/system packages in one apply.** User-space apps can be batched; system packages cannot.
-5. **Back up / write down rollback** before any risky step: `./restore.sh -p <pkg>` (once `pm` is alive) and the
+5. **Never batch multiple boot-path/system packages in one apply.** User-space apps can be batched; system packages cannot.
+6. **Back up / write down rollback** before any risky step: `./restore.sh -p <pkg>` (once `pm` is alive) and the
    factory-reset reality for PackageManagerService-constructor landmines.
-6. When in doubt: **leave it installed** and add it to `lists/optional.tsv` with the trade-off written down.
+7. When in doubt: **leave it installed** and add it to `lists/optional.tsv` with the trade-off written down.
 
 ## Recovery playbook (phone won't boot / weird crashes)
 
@@ -72,7 +90,7 @@ Also: **never** `pm disable-user` / `pm suspend` `com.google.android.sdksandbox`
 - `privacy.sh` — sets global keys (`wifi_wakeup_enabled`, `wifi_scan_always_enabled`, `ble_scan_always_enabled`,
   `auto_wifi`, `upload_apk_enable`); `network_recommendations_enabled` is GMS-reset.
 - Lists: `heavy.tsv` (67), `deep.tsv` (11), `aggressive.tsv` (3), `sneaky.tsv` (12), `google-audit.tsv` (5),
-  `google-out.tsv` (7), `preload-bloat.tsv` (4, user-app preloads), `moto-google-purge.tsv` (**HISTORICAL,
+  `google-out.tsv` (7), `preload-bloat.tsv` (5, user-app preloads — now includes `com.facebook.katana` which Play Store auto-installed at reset), `moto-google-purge.tsv` (**HISTORICAL,
   do not batch-run** — the non-`sdksandbox` Moto/Google rows were only verified in a live session, never
   reboot-verified), `optional.tsv` (candidates with trade-offs).
 
@@ -93,8 +111,10 @@ Also: **never** `pm disable-user` / `pm suspend` `com.google.android.sdksandbox`
   41 services, 3 processes ≈733 MB, 28 dangerous runtime perms auto-granted (`dumpsys` evidence in `AUDIT.md` /
   `EXPOSED.md`). On the reference unit, removing GMS+GSF + Google Phone/Messages/Contacts/Clock worked and booted
   twice; microG cannot replace GMS on locked stock (needs unlock + GSI/KernelSU, see `MICROG.md`/`LINEAGE.md`).
-- Phone default user 0 (Owner) is active; user 10 ("Personal") is secondary; **always pass `--user 0` / `--user 10`**
-  to `pm`/`cmd` (bare `pm list packages` shows the union).
+- Phone default user 0 (Owner) is the only profile since the 2026-12-23 reset (the old user 10 "Personal" profile was
+  wiped with the reset); earlier sessions had user 10 too. **Always pass `--user 0`** (bare `pm list packages` shows
+  the union across users on multi-user setups).
+- Fast reboot after `pm uninstall` loses recent uninstalls — see workflow step 3. Always wait ~25 s + `sync` first.
 - Personal data: never commit serial numbers, `settings` dumps (`android_id`, MACs), or user-10 app lists. `logs/` is
   gitignored; `results/` only gets debloat logs (package/group/reason) and historical lists.
 

@@ -1,7 +1,8 @@
 # LineageOS (GSI) + microG on the Moto G06 (`lagos`) — plan for Linux day
 
-Status: **not started — waiting for a Linux machine / live USB (planned soon). The phone was factory-reset at
-~20:30 on 2026-12-23 after the sdksandbox bootloop (see [`AGENTS.md`](AGENTS.md)); it is stock Android 15 now.** This file is the checklist so the
+Status: **not started — waiting for a Linux machine / live USB (planned soon). After the 20:30 reset the safe no-root
+rebuild was re-applied (user 0 = 192, GMS/GSF + Google apps removed again, Fossify/Brave/eSpeak/HeliBoard defaults);
+the bootloader is still locked, so LineageOS-GSI still needs the Linux kaeru unlock first.** This file is the checklist so the
 whole thing is copy-paste when we sit down at a Linux PC. For the microG side see [`MICROG.md`](MICROG.md).
 
 ## Reality check first

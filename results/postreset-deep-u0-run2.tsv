@@ -1,0 +1,18 @@
+# moto-g06-debloat log
+# date: 2026-12-23 20:45:45
+# device: moto g06 (lagos)
+# build: VVOB35.78-66
+# user: 0
+# list: lists/deep.tsv
+# status	package	group	note
+SKIPPED	com.google.android.healthconnect.controller	google	Health Connect: health-data hub and permissions UI. Idle unless you use fitness/health apps that sync via Health Connect.
+SKIPPED	com.google.android.health.connect.backuprestore	google	Health Connect backup/restore hook. Useless without Health Connect.
+SKIPPED	com.google.android.hotspot2.osulogin	google	Hotspot 2.0 / Passpoint carrier Wi-Fi online sign-in. Only needed for carrier Wi-Fi offload hotspots.
+SKIPPED	com.android.sharedstoragebackup	aosp	Legacy USB mass-storage backup hook. Not used by modern MTP/adb backups.
+SKIPPED	com.android.bookmarkprovider	aosp	Legacy browser bookmarks content provider. No effect when the default browser is Brave (own bookmarks) and Chrome is gone.
+REMOVED	com.android.wallpaper.livepicker	aosp	Live wallpaper picker. Static wallpapers keep working.
+REMOVED	com.android.musicfx	aosp	Legacy AudioFX equalizer hook from old Android music apps. Dolby handles audio on the G06.
+REMOVED	com.android.htmlviewer	aosp	Local HTML viewer used by a few apps for help/licence pages. Reinstall if any app opens HTML files.
+REMOVED	com.android.dynsystem	aosp	Dynamic System Updates (DSU): developer-only tool for booting a GSI without flashing. Normal OTA updates do not use it.
+REMOVED	com.ape.personalize	moto	Motorola "Personalize"/"Gestos de Moto" helper. It was already disabled on the reference unit for months with no issues, so it is uninstalled here.
+REMOVED	com.android.managedprovisioning	aosp	Work-profile / device-owner provisioning. Only needed if you add a work profile or MDM later.

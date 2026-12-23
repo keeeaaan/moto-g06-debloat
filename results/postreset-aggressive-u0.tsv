@@ -1,0 +1,10 @@
+# moto-g06-debloat log
+# date: 2026-12-23 20:47:12
+# device: moto g06 (lagos)
+# build: VVOB35.78-66
+# user: 0
+# list: lists/aggressive.tsv
+# status	package	group	note
+REMOVED	com.android.vending	google	Play Store. Two processes (~290 MB RSS on the reference G06). Not needed if you use Aurora Store + F-Droid. Breaks Play in-app purchases, Play Games sign-in and licence checks for some paid Play apps. Restore with ./restore.sh -p com.android.vending.
+REMOVED	com.motorola.ccc.ota	moto	Motorola OTA updater (~139 MB RSS, the last Motorola background process on user 0). Removes automatic OTA checks/notifications; reinstall temporarily when you want to check for an update, then remove again.
+REMOVED	com.google.android.inputmethod.latin	google	Gboard (~252 MB RSS). Only applied after HeliBoard was installed, enabled and selected as default_input_method on user 0. Do not run this list on a phone without another keyboard selected first.
