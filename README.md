@@ -3,6 +3,9 @@
 Tested, reversible ADB debloat + privacy audit for the **Motorola Moto G06 (2025, codename `lagos`, Android 15)**.
 No root. No custom ROM. No wiping. Just `pm uninstall --user 0` with a per-package log and a one-command undo.
 
+> **LineageOS GSI + microG (Linux day):** see [`LINEAGE.md`](LINEAGE.md) — no official LineageOS for `lagos`, so it's
+> kaeru unlock (Linux) → LineageOS/TrebleDroid GSI → microG, with the full file checklist and step order.
+>
 > **Want Play Services itself gone (microG)?** See [`MICROG.md`](MICROG.md) — why a sideloaded APK can't replace GMS
 > on locked stock, and the working Linux-only unlock → GSI/KernelSU → microG route for this exact `lagos` model.
 >
@@ -412,6 +415,7 @@ lib/common.sh              shared adb/device helpers
 EXPOSED.md                 the public write-up: every sneaky Google/Motorola finding, with evidence
 POST-GMS-TELEMETRY.md      what telemetry remains after Play Services removal (2026-12-23 20:13 audit)
 MICROG.md                  plan for replacing Play Services with microG (needs Linux PC + unlock/wipe)
+LINEAGE.md                 plan for LineageOS-GSI + microG on Linux day (unlock → GSI → microG checklist)
 AUDIT.md                   raw Google + Motorola audit, evidence, incident and applied cuts (2026-12-23)
 lists/heavy.tsv            wave 1: 67 packages (devicelockcontroller removed — boot-critical)
 lists/deep.tsv             wave 2: 11 idle extras
