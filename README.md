@@ -395,6 +395,7 @@ privacy.sh                 optional background scanning / Wi-Fi wakeup / APK upl
 gms_privacy.sh             revoke/re-grant GMS + GSF dangerous runtime permissions (reversible)
 lib/common.sh              shared adb/device helpers
 EXPOSED.md                 the public write-up: every sneaky Google/Motorola finding, with evidence
+POST-GMS-TELEMETRY.md      what telemetry remains after Play Services removal (2026-12-23 20:13 audit)
 MICROG.md                  plan for replacing Play Services with microG (needs Linux PC + unlock/wipe)
 AUDIT.md                   raw Google + Motorola audit, evidence, incident and applied cuts (2026-12-23)
 lists/heavy.tsv            wave 1: 67 packages (devicelockcontroller removed — boot-critical)
@@ -402,6 +403,8 @@ lists/deep.tsv             wave 2: 11 idle extras
 lists/aggressive.tsv       wave 3: Play Store, Moto OTA, Gboard (user 0)
 lists/sneaky.tsv           telemetry/ads stack already uninstalled on user 0; applied to user 10
 lists/google-audit.tsv     wave 4: Find My Device, Google Home, Google One, Wallet, Carrier Services (applied)
+lists/google-out.tsv       wave 5: GMS, GSF, Google Phone/Messages/Contacts/Clock/SetupWizard (applied, GMS OUT)
+lists/preload-bloat.tsv    Play-Store partner preloads on user 0 (Perplexity, Copilot, LinkedIn, Adobe Scan) — pending
 lists/optional.tsv         extra candidates NOT removed by default — read each reason first
 results/debloat-log.tsv                  wave 1 result log (user 0)
 results/debloat-wave2-log.tsv            wave 2 result log (user 0)
