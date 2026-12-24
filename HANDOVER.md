@@ -166,6 +166,7 @@ The Debian VM (Proxmox, QEMU xHCI + "Use USB Port" passthrough) was tried and
   8 GB RAM boost. Swapfile takes ~30 s after boot to finish initialising.
 - **Wallpapers restored:** 12 Pixel 10 JPGs back in `/sdcard/Pictures/Pixel10Wallpapers`.
 - **Not yet done:** FOSS apps reinstall (Lawnchair 16, Brave, Fossify suite, HeliBoard, F-Droid, Aurora, Organic Maps,
+  Breezy, eSpeak NG, Lawnicons — none were backed up as APKs), Pixel-like UI via Zygisk Next + Vector + Iconify
   + Pixel Launcher Enhanced (APKs not downloaded yet), swap module re-verify after next boot, real-device tests
   (calls/SMS, mic-after-call, camera, fingerprint, BT, Wi-Fi, push), docs/AGENTS update.
 
@@ -202,6 +203,7 @@ The Debian VM (Proxmox, QEMU xHCI + "Use USB Port" passthrough) was tried and
   Google Camera APK was 1.6 GB and skipped. Camera stays AOSP `com.android.camera2`; Calendar/Weather = Fossify Calendar / Breezy Weather.
 - FOSS: F-Droid, Aurora Store, Brave (v1.104.20 nightly arm64), Fossify Messages/Phone/Contacts/Gallery/Calendar/Clock/Files/Notes/Math,
   HeliBoard 4.3-beta2, eSpeak NG, Breezy Weather 6.2.3, Organic Maps (`app.organicmaps.web` build from GitHub),
+  Lawnchair, Lawnicons.
 - 265 packages/user 0.
 
 **KernelSU:** "ADB Root" enabled in Settings → `adb root` / `adb shell su -c ...` work (`/system/bin/su` exists now).
