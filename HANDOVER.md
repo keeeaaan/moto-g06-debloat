@@ -169,6 +169,45 @@ The Debian VM (`<vm-host>`, <VM-IP>, Proxmox, QEMU xHCI + "Use USB Port" passthr
   + Pixel Launcher Enhanced (APKs not downloaded yet), swap module re-verify after next boot, real-device tests
   (calls/SMS, mic-after-call, camera, fingerprint, BT, Wi-Fi, push), docs/AGENTS update.
 
+## DONE (2026-12-24 ~00:00) — Pixel replica + apps + extra modules
+
+**Home/UI (Lawnchair 16 = Pixel Launcher fork):**
+- Lawnchair `v16.0.0-beta1.0` set as default HOME; 5×5 grid, 5-icon dock (`pref_hotseatColumns=5`), themed icons ON
+  ("Home screen and app drawer") with **Lawnicons nightly** as themed icon pack + "Enforce themed icons" ON.
+- Pixel 10 wallpaper set as home+lock (`pixel10-1.jpg`; all 12 in `/sdcard/Pictures/Pixel10Wallpapers`).
+- At a Glance ON (Onboarding card turned off; shows Charging/battery, date/time; Now playing enabled after granting
+  notification-listener access: `app.lawnchair/com.android.launcher3.notification.NotificationListener`).
+- Home layout (Lawnchair DB `launcher_5_5_5.db` edited via sqlite as root, backup at `/data/local/tmp/launcher_before_db_edit.db`):
+  row1 Calendar, Clock, Weather, Files, Contacts; row2 Calculator, Organic, Notes, Aurora, Settings;
+  dock Phone (Google), Messages (Google), Gallery (Fossify), Brave, Camera (AOSP).
+- Icon labels truncate on 720p, the DB title is ignored for some apps when reloaded (app label shown).
+- Default roles: HOME=app.lawnchair, SMS=com.google.android.apps.messaging, DIALER=com.google.android.dialer,
+  BROWSER=com.brave.browser_nightly; IME=Helium314 (v4.3-beta2 release), TTS=eSpeak NG.
+- Settings applied: animations 0.5×, battery % in status bar, screen_off_timeout=max, accelerometer_rotation=0
+  (user_rotation=0, phone sensor mis-detects landscape on GSI), verifier/APK-upload disabled (same privacy flags as stock).
+
+**Modules added via `ksud module install` (all active, verified after reboot):**
+- `android-16-ui-sounds` (AvinashReddy3108/magisk-Google_Pixel_Android_16_UI_sounds) — Pixel Android 16 UI sounds.
+- `Miyabi-Pixel-Legacy-Boot-Animation` (E-Vertin/Pixel-boot-animation-magisk, v1.0 Legacy) — Pixel boot animation
+  (`/product/media/bootanimation*.zip`).
+- `google_sans_max` (TsinbeiLabs/GoogleSansMax v1.5.8 Core) — system font → Google Sans Flex (`/system/fonts/GoogleSansFlex-Regular.ttf`).
+- `swap_4gb` updated → now also loads `zsmalloc.ko` + `zram.ko` and sets up 2 GB zram manually before the 6 GB swapfile
+  (vendor init sometimes fails to load zsmalloc → zram disappeared on one boot). After reboot: zram0 2097612 KB +
+  /data/swapfile 6291452 KB = SwapTotal 8389064 kB, MemTotal 3813848 kB → **12,202,912 kB ≈ 12 GB**; swapfile comes up ~30–40 s after boot.
+
+**Apps installed (APKs in `/root/moto-work/apks/` on the Proxmox host; Google apps from APKPure XAPK bundles):**
+- Google: Phone (dialer, works), Messages (works; "Use without account" chosen; shows "Update Play services" nag → Not now),
+  Contacts, Clock, Files, Calculator. **Uninstalled after testing:** Google Weather, Google Recorder, Google Calendar
+  (the first two crash / Calendar demands microG login). Google Wallpapers refused to install (duplicate permission);
+  Google Camera APK was 1.6 GB and skipped. Camera stays AOSP `com.android.camera2`; Calendar/Weather = Fossify Calendar / Breezy Weather.
+- FOSS: F-Droid, Aurora Store, Brave (v1.104.20 nightly arm64), Fossify Messages/Phone/Contacts/Gallery/Calendar/Clock/Files/Notes/Math,
+  HeliBoard 4.3-beta2, eSpeak NG, Breezy Weather 6.2.3, Organic Maps (`app.organicmaps.web` build from GitHub),
+- 265 packages/user 0.
+
+**KernelSU:** "ADB Root" enabled in Settings → `adb root` / `adb shell su -c ...` work (`/system/bin/su` exists now).
+**Still to test on the real device:** calls/SMS after apps, mic-after-call, camera, fingerprint, BT, Wi-Fi, push notifications,
+sound/boot-animation visual check. Google apps may show microG-related nags.
+
 ## Rollback
 
 Keep the stock firmware files for the phone's exact build. If the GSI/root setup misbehaves: flash back stock
