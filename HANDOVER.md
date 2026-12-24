@@ -1,7 +1,7 @@
-# HANDOVER — Linux VM (<VM-IP>): Moto G06 (`lagos`) unlock → LineageOS-GSI → microG
+# HANDOVER — Linux VM: Moto G06 (`lagos`) unlock → AOSP 16 GSI → KernelSU → microG → Pixel replica
 
-**Written 2026-12-23 ~21:35 by the macOS session (<MAC-IP>).**
-The Moto G06 is now plugged into **this Linux VM (<VM-IP>)**. The Mac cannot see the phone on USB and could
+**Written 2026-12-23 ~21:35 by the macOS session.**
+The Moto G06 is now plugged into **this Linux VM**. The Mac cannot see the phone on USB and could
 not SSH into this VM (no credentials). This file is the full handover: read it, then `AGENTS.md`, `LINEAGE.md` and
 `MICROG.md` before touching the phone.
 
@@ -85,7 +85,7 @@ adb shell 'pm list packages --user 0' > ~/moto-backup/packages-before-unlock.txt
 
 ## VM attempt log (2026-12-23 ~21:40–22:10) — QEMU USB passthrough cannot do the preloader handshake
 
-The Debian VM (`<vm-host>`, <VM-IP>, Proxmox, QEMU xHCI + "Use USB Port" passthrough) was tried and
+The Debian VM (Proxmox, QEMU xHCI + "Use USB Port" passthrough) was tried and
 **could not get past the MTK preloader handshake**:
 - Phone is visible to the VM (`22b8:2e81` Android, `22b8:2e80` fastboot, `22b8:2046` charging) — ADB/fastboot work.
 - During every attempt to reach the exploit port, the guest briefly sees `0e8d:2000 MediaTek Inc. MT65xx Preloader`
@@ -136,12 +136,12 @@ The Debian VM (`<vm-host>`, <VM-IP>, Proxmox, QEMU xHCI + "Use USB Port" passthr
 - Enable **Google device registration** + **Cloud Messaging**, allow background, battery unrestricted, reboot, open
   each app once (WhatsApp/Reddit etc.) so they register for push. `mtalk.google.com` must be reachable.
 - Reinstall FOSS stack from F-Droid (HeliBoard, F-Droid, Aurora, Fossify suite, Organic Maps, eSpeak NG, Breezy Weather,
-  (it has no sign-up).
+  Brave, Lawnicons); restore the Pixel 10 wallpapers from `~/moto-backup/Pixel10Wallpapers` if wanted.
 - microG does **not** restore Google Discover/At a Glance weather or Play Integrity–locked apps; Snapchat is hit-and-miss.
 
 ## DONE (2026-12-23 ~23:00–23:35) — unlocked, GSI flashed, rooted, microG live
 
-**Everything below succeeded on the Proxmox host (`root@<HOST-IP>`, the Mac Pro's own Debian kernel, real USB — NOT the VM):**
+**Everything below succeeded on the Proxmox host (the Mac Pro's own Debian kernel, real USB — NOT the VM):**
 - **Unlock:** `tanuki.sh` ran from the Proxmox host (phone plugged straight into the Mac Pro). `fastboot getvar unlocked` = `yes`,
   kaeru banner on FastBoot screen. (VM/QEMU passthrough never worked — see attempt log above; the host kernel does the MTK
   preloader/BROM handshake instantly.)
@@ -208,6 +208,9 @@ The Debian VM (`<vm-host>`, <VM-IP>, Proxmox, QEMU xHCI + "Use USB Port" passthr
 **Still to test on the real device:** calls/SMS after apps, mic-after-call, camera, fingerprint, BT, Wi-Fi, push notifications,
 sound/boot-animation visual check. Google apps may show microG-related nags.
 
+> **Public write-up:** the cleaned-up, standalone guide for the final setup lives at
+> <https://github.com/keeeaaan/moto-g06-pixel>. This file is the raw session log/handover.
+
 ## Rollback
 
 Keep the stock firmware files for the phone's exact build. If the GSI/root setup misbehaves: flash back stock
@@ -225,7 +228,7 @@ Keep the stock firmware files for the phone's exact build. If the GSI/root setup
 
 ## Prompt for the VM's agent (copy/paste)
 
-> You are on the Linux VM at <VM-IP> with the Moto G06 (`lagos`, build `VVOB35.78-66`, Android 15, 4 GB RAM,
+> You are on the Linux VM with the Moto G06 (`lagos`, build `VVOB35.78-66`, Android 15, 4 GB RAM,
 > bootloader locked) plugged into USB. Clone/read `https://github.com/keeeaaan/moto-g06-debloat` — specifically
 > `HANDOVER.md`, `AGENTS.md`, `LINEAGE.md`, `MICROG.md`. Do not remove `com.google.android.sdksandbox`,
 > `com.android.devicelockcontroller`, or any overlay package from the phone (hard bricks). Back up
