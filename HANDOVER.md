@@ -17,7 +17,7 @@ not SSH into this VM (no credentials). This file is the full handover: read it, 
   Installed from F-Droid/official: F-Droid, Aurora 4.8.6, Fossify Phone/Contacts/Messages/Calendar/Clock/Calculator/
   Notes/Gallery/Home, Organic Maps, eSpeak NG, Breezy Weather, Lawnicons 2.19.0, Brave 1.85.120, HeliBoard 4.2,
 - **UI:** Lawnchair 16 Pixel-style setup (themed icons + Lawnicons, 5×5 grid, 5-icon dock Phone/Messages/Brave/Gallery/
-  Camera, At a Glance on, notifications access granted, suggestion features off); system icon shape `round`; battery %
+  Camera, top widget on, notifications access granted, suggestion features off); system icon shape `round`; battery %
   on; gesture nav; **official Pixel 10 wallpaper "blue and coral floating forms"** on home+lock; 12 official Pixel 10
   wallpapers in `/sdcard/Pictures/Pixel10Wallpapers/` (pixel10-1..15 selection - **back these up to the VM before the
   unlock wipes internal storage**).
@@ -137,7 +137,7 @@ The Debian VM (Proxmox, QEMU xHCI + "Use USB Port" passthrough) was tried and
   each app once (WhatsApp/Reddit etc.) so they register for push. `mtalk.google.com` must be reachable.
 - Reinstall FOSS stack from F-Droid (HeliBoard, F-Droid, Aurora, Fossify suite, Organic Maps, eSpeak NG, Breezy Weather,
   Brave, Lawnicons); restore the Pixel 10 wallpapers from `~/moto-backup/Pixel10Wallpapers` if wanted.
-- microG does **not** restore Google Discover/At a Glance weather or Play Integrity-locked apps; Snapchat is hit-and-miss.
+- microG does **not** restore Google Discover / weather widget or Play Integrity-locked apps; Snapchat is hit-and-miss.
 
 ## DONE (2026-12-23 ~23:00-23:35) - unlocked, GSI flashed, rooted, microG live
 
@@ -176,7 +176,7 @@ The Debian VM (Proxmox, QEMU xHCI + "Use USB Port" passthrough) was tried and
 - Lawnchair `v16.0.0-beta1.0` set as default HOME; 5×5 grid, 5-icon dock (`pref_hotseatColumns=5`), themed icons ON
   ("Home screen and app drawer") with **Lawnicons nightly** as themed icon pack + "Enforce themed icons" ON.
 - Pixel 10 wallpaper set as home+lock (`pixel10-1.jpg`; all 12 in `/sdcard/Pictures/Pixel10Wallpapers`).
-- At a Glance ON (Onboarding card turned off; shows Charging/battery, date/time; Now playing enabled after granting
+- top widget ON (Onboarding card turned off; shows Charging/battery, date/time; Now playing enabled after granting
   notification-listener access: `app.lawnchair/com.android.launcher3.notification.NotificationListener`).
 - Home layout (Lawnchair DB `launcher_5_5_5.db` edited via sqlite as root, backup at `/data/local/tmp/launcher_before_db_edit.db`):
   row1 Calendar, Clock, Weather, Files, Contacts; row2 Calculator, Organic, Notes, Aurora, Settings;

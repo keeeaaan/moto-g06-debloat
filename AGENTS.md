@@ -23,7 +23,7 @@ Read this **before touching the phone or any list**. These rules exist because t
     beta3) = HOME role, Pixel/Material-3-Expressive config done via Lawnchair settings UI (`PreferenceActivity`
     `app.lawnchair/.ui.preferences.PreferenceActivity`): Themed icons = **Home screen & app drawer**, Themed icon pack =
     **Lawnicons 2.19.0**, Enforce themed icons ON; Home screen grid **5x5**, dock icons **5** (dock: Fossify Phone,
-    Fossify Messages, Brave, Fossify Gallery, Fossify Contacts), **At a Glance ON** (Onboarding OFF; Battery/Flashlight/
+    Fossify Messages, Brave, Fossify Gallery, Fossify Contacts), **top widget ON** (Onboarding OFF; Battery/Flashlight/
     Date/Time; provider Lawnchair - no weather/Discover without Google app), notification-listener access granted to
     Lawnchair (`enabled_notification_listeners` includes `app.lawnchair/com.android.launcher3.notification.NotificationListener`),
     system icon shape overlay `com.android.theme.icon.round` enabled, `status_bar_show_battery_percent=1`, gesture nav

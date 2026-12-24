@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 340" width="1280" height="340" role="img" aria-label="Moto G06 Debloat and Privacy Audit">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f2027"/>
+      <stop offset="0.45" stop-color="#203a43"/>
+      <stop offset="1" stop-color="#2c5364"/>
+    </linearGradient>
+    <radialGradient id="blob1" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#3ddc84" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#3ddc84" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="blob2" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#4f8cff" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#4f8cff" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="round"><rect x="0" y="0" width="1280" height="340" rx="28" ry="28"/></clipPath>
+  </defs>
+  <g clip-path="url(#round)">
+    <rect x="0" y="0" width="1280" height="340" fill="url(#bg)"/>
+    <circle cx="1080" cy="60" r="280" fill="url(#blob1)"/>
+    <circle cx="1060" cy="330" r="240" fill="url(#blob2)"/>
+  </g>
+  <g font-family="'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif" fill="#ffffff">
+    <text x="64" y="118" font-size="30" font-weight="600" letter-spacing="6" opacity="0.9">MOTOROLA MOTO G06 2025 · LAGOS · ANDROID 15</text>
+    <text x="64" y="208" font-size="74" font-weight="800" letter-spacing="-1">Debloat &amp; Privacy Audit</text>
+    <text x="64" y="272" font-size="30" font-weight="500" opacity="0.95">No root · No unlock · Reversible · Guarded lists · Real audit evidence</text>
+  </g>
+</svg>

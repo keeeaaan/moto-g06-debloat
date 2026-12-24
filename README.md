@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="docs/banner.svg" alt="Moto G06 Debloat & Privacy Audit" width="100%">
+
 # Moto G06 Debloat & Privacy Audit
 
 **No-root ADB debloat, FOSS replacements and a full privacy audit for the Motorola Moto G06 (2025, codename `lagos`).**
@@ -26,12 +28,12 @@ caused them.
 > **[keeeaaan/moto-g06-android16-pixel](https://github.com/keeeaaan/moto-g06-android16-pixel)**. This repo stays as the
 > detailed reference for the debloat lists, the audit and the stock-era setup.
 
-## What's in here at a glance
+## What's in the repo
 
 - **Guarded debloat lists** (`lists/`) - heavy, deep, aggressive, sneaky, google-audit, google-out, preload-bloat, plus a historical Moto/Google purge and optional candidates. Every row has a reason.
 - **Scripts** - `debloat.sh` (dry-run by default, refuses boot-critical packages), `restore.sh`, `privacy.sh`, `gms_privacy.sh`, `tweaks.sh`.
 - **Audit docs** - `EXPOSED.md` (shareable findings), `AUDIT.md` (raw evidence), `POST-GMS-TELEMETRY.md` (what was left after removing Play Services).
-- **The journey** - `HANDOVER.md` (raw session log through the Android 16 rebuild), `AGENTS.md` (hard-block list and operating rules), `LINEAGE.md` / `MICROG.md` (the original Linux-day plan).
+- **The write-ups** - `HANDOVER.md` (raw session log through the Android 16 rebuild), `AGENTS.md` (hard-block list and operating rules), `LINEAGE.md` / `MICROG.md` (the original Linux-day plan).
 - **Evidence** - `results/` and `snapshots/VVOB35.78-66/` (package counts, logs and pre-debloat snapshots; no personal data).
 
 ---
@@ -53,7 +55,7 @@ caused them.
 > - **UI / Pixel-like look (21:07, reboot-verified):** **Lawnchair 16.0.0-beta1.0** (Material 3 Expressive, based on
 >   Android 16 Launcher3) is HOME - configured: **Themed icons = Home screen & app drawer**, **themed icon pack =
 >   Lawnicons 2.19.0**, **Enforce themed icons ON** (all icons monochrome teal from wallpaper), **grid 5x5**, **5 dock
->   icons** (Fossify Phone, Fossify Messages, Brave, Fossify Gallery, Fossify Contacts), **At a Glance ON** (Onboarding
+>   icons** (Fossify Phone, Fossify Messages, Brave, Fossify Gallery, Fossify Contacts), **top widget ON** (Onboarding
 >   off; Battery/Flashlight/Date/Time; provider Lawnchair - weather & Discover need Google app, so not 1:1 there),
 >   notification-listener access granted (notification dots), **Breezy Weather 6.2.3** installed as weather widget,
 >   round icon-shape overlay, battery % in status bar, gesture nav, Brave search bar. Lock screen is stock Moto (needs a
